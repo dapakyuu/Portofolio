@@ -23,6 +23,38 @@ function Socials({ links }) {
   return links.map((l) => { const Icon = iconOf(l); return <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" aria-label={l.label}><Icon /></a>; });
 }
 
+/** Menggulir ke sebuah bagian; 56px = tempat menu atas. */
+const toPart = (el) => glide(el.getBoundingClientRect().top + scrollY - (el.id === "r-beranda" ? 0 : 56));
+
+/** Tempat berhenti tiap tahap: semua bagian menu, ditambah tiap project selama daftarnya dalam mode Scroll. */
+function places() {
+  const max = document.documentElement.scrollHeight - innerHeight;
+  return MENU.flatMap(([id]) => {
+    const el = document.getElementById(id); if (!el) return [];
+    const list = id === "r-project" && el.querySelector(".stack-list"), at = [id === "r-beranda" ? 0 : el.getBoundingClientRect().top + scrollY - 56];
+    if (list) for (const [i, li] of [...list.children].entries()) at.push(list.getBoundingClientRect().top + scrollY + i * li.offsetHeight - (parseFloat(getComputedStyle(li).top) || 0) + 2);
+    return at.map((y) => Math.min(y, max));
+  });
+}
+
+/** Panah kanan dan kiri pindah satu tahap; tekanan beruntun dihitung dari tujuan terakhir, bukan dari posisi di tengah guliran. */
+function useArrows() {
+  useEffect(() => {
+    let aim = 0, till = 0;
+    const key = (e) => {
+      const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (!d || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || e.target.closest?.("input, textarea, select, .tune-panel, .cards")) return;
+      e.preventDefault();
+      if (e.repeat && e.timeStamp < till - 750) return;
+      const all = places(), now = e.timeStamp < till ? aim : Math.max(0, all.findLastIndex((y) => y <= scrollY + innerHeight * 0.3)), i = now + d;
+      if (all[i] === undefined) return;
+      aim = i; till = e.timeStamp + 1150; glide(all[i]);
+    };
+    addEventListener("keydown", key);
+    return () => removeEventListener("keydown", key);
+  }, []);
+}
+
 function Header({ onOpen3d }) {
   const { profile, timeline } = useContent(), menu = MENU.filter(([id]) => id !== "r-riwayat" || timeline?.length), [active, setActive] = useState(MENU[0][0]), [open, setOpen, top] = useMenu(), line = useRef(null);
   useEffect(() => {
@@ -175,12 +207,12 @@ function Contact() {
 
 /** Versi tanpa WebGL: susunan situs lama dengan bahan meja kayu dan sampul piringan. */
 export default function LightView({ focus, onOpen3d }) {
-  const { profile } = useContent();
+  const { profile } = useContent(); useArrows();
   const jump = (e) => {
     const a = e.target.closest('a[href^="#r-"]'), el = a && document.getElementById(a.hash.slice(1));
     if (!el) return;
     e.preventDefault();
-    glide(el.getBoundingClientRect().top + scrollY - (el.id === "r-beranda" ? 0 : 56));
+    toPart(el);
     if (!e.detail) { el.tabIndex = -1; el.focus({ preventScroll: true }); }
   };
   return (

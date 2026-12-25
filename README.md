@@ -67,12 +67,15 @@ juga menentukan animasi di atas gambar (`src/light/ProjectFx.jsx`).
 
 | Cara | Fungsi |
 |---|---|
-| → atau ↓, tombol ›, klik sisi kanan halaman | bagian berikutnya |
-| ← atau ↑, tombol ‹, klik sisi kiri halaman | bagian sebelumnya |
+| → dan ← | pindah satu tahap; tiap project juga satu tahap |
+| ↓ dan ↑ | satu per satu di dalam tahap itu: kotak keahlian, stasiun riwayat, sampul di daftar project, lapisan bangunan project, kartu Tentang, tombol kontak. Setelah yang terakhir, lanjut ke tahap berikutnya |
+| tombol ‹ ›, klik sisi kiri atau kanan halaman | layar sebelumnya atau berikutnya |
 | `/` atau Ctrl+K | cari dan lompat ke bagian atau project mana pun |
-| 1, 2, 3, 4 | Keahlian, Project, Tentang, Kontak |
+| 1 sampai 5 | Keahlian, Riwayat, Project, Tentang, Kontak |
 | Home, End | awal, akhir |
 | B | bongkar atau rakit miniatur |
+
+Di tampilan ringan, → dan ← juga pindah tahap, termasuk tiap project di mode Scroll, sedangkan ↓ dan ↑ menggulir seperti biasa.
 
 Animasi tetap berjalan untuk pengunjung yang mematikan efek animasi di komputernya.
 

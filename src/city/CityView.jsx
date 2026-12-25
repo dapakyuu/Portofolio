@@ -190,7 +190,7 @@ export default function CityView({ active, onLight, onFail }) {
         <button type="button" className="where" onClick={() => setJump(true)}>Awal</button>
         <button type="button" className="next" aria-label="Berikutnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
       </div>
-      <p className="hint">Pindah dengan tombol panah, klik sisi kiri atau kanan, atau scroll</p>
+      <p className="hint">Panah → ← pindah tahap, ↓ ↑ melihat isinya satu per satu</p>
       <div className="paint" role="group" aria-label="Warna Pemutar">
         <span>Warna Pemutar</span>
         <button type="button" aria-pressed="true" aria-label="Warna asli project" title="Warna asli" style={{ "--c": HOUSE }} />

@@ -92,6 +92,8 @@ kbd { font: inherit; font-size: 0.88em; padding: 1px 7px; border-radius: 5px; bo
 .stack.tied li { will-change: transform; }
 .stack li::before { content: ""; position: absolute; right: calc(100% + 10px); top: calc(50% - 1px); width: var(--l, 0px); height: 2px; background: currentColor; opacity: var(--o, 0); }
 .stack li::after { content: ""; position: absolute; right: calc(100% + 10px + var(--l, 0px)); top: calc(50% - 4px); width: 8px; height: 8px; margin-right: -4px; border-radius: 50%; background: currentColor; opacity: var(--o, 0); }
+/* disusuri dengan panah atas dan bawah */
+.stack li, .about [data-card] { transition: opacity 0.25s; } .pick .stack li:not(.now), .about.pick [data-card]:not(.now) { opacity: 0.45; }
 .about { --col: clamp(250px, 24.5vw, 410px); }
 .about dl { display: grid; gap: 18px; }
 .about dt { font-weight: 700; font-size: 20px; line-height: 1.2; }
@@ -207,7 +209,7 @@ kbd { font: inherit; font-size: 0.88em; padding: 1px 7px; border-radius: 5px; bo
   .index .deal li { flex: 0 0 var(--cover); padding: 0; background: none; box-shadow: none; }
   .index li a { display: block; height: 100%; margin: 0; padding: 6px 6px 9px; border-radius: 10px; background: var(--c) !important; color: #fff; font-size: 14px; line-height: 1.2; opacity: 0.72; transition: opacity 0.2s; } .index li a.now { opacity: 1; box-shadow: 0 0 0 3px var(--paper) inset; }
   .index img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-radius: 6px; margin-bottom: 6px; background: rgb(255 255 255 / 0.3); }
-  .contact .foot { grid-template-columns: 1fr 1fr; gap: 8px; width: min(100% - 24px, 520px); align-self: center; } .contact .foot li:first-child { grid-column: 1 / -1; } .contact .foot a { display: flex; align-items: center; background: var(--paper); box-shadow: 0 4px 0 #b9a982; } .contact .foot :is(a, button) { padding: 9px 14px; min-height: 46px; } .contact .foot b { font-size: 17px; } .contact .foot a span { display: none; }
+  .contact .foot { grid-template-columns: 1fr 1fr; gap: 10px 8px; width: min(100% - 12px, 532px); padding: 6px 6px 10px; align-self: center; } /* ruang tepi: wadah yang bisa digulir memotong tepi bawah tombol dan garis fokusnya */ .contact .foot li:first-child { grid-column: 1 / -1; } .contact .foot a { display: flex; align-items: center; background: var(--paper); box-shadow: 0 4px 0 #b9a982; } .contact .foot :is(a, button) { padding: 9px 14px; min-height: 46px; } .contact .foot b { font-size: 17px; } .contact .foot a span { display: none; }
 }
 /* ponsel miring: panggung di kiri, kartu di kanan */
 @media (min-aspect-ratio: 5/4) and (max-width: 860px) and (max-height: 640px), (min-aspect-ratio: 5/4) and (max-height: 519px) {

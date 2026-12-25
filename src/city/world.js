@@ -40,7 +40,7 @@ export async function createWorld(canvas, site, shots, stops, onTick, late) {
   const post = createPost(renderer, { samples: small ? 2 : 4 });
 
   /* ---- keadaan ---- */
-  const state = { s: 0, goal: 0, t: 0, dt: 0, intro: 0, now: 0, px: 0, py: 0, mx: 0, my: 0, open: false, own: null, cur: 0, grow: 0, build: 1, lift: -1, spin: 0, spinTo: 0, orbit: 0, whole: 0, play: true, run: 1, rest: 0, point: false, press: 0, vPress: 0, peek: -1, pick: N - 1, ride: 0, step: -1, paints: new Map() }, lifts = site.skills.map(() => 0), hops = rail ? rail.spots.map(() => 0) : [];
+  const state = { s: 0, goal: 0, t: 0, dt: 0, intro: 0, now: 0, px: 0, py: 0, mx: 0, my: 0, open: false, own: null, cur: 0, grow: 0, build: 1, lift: -1, spin: 0, spinTo: 0, orbit: 0, whole: 0, play: true, run: 1, rest: 0, point: false, press: 0, vPress: 0, peek: -1, pick: N - 1, ride: 0, step: -1, peel: 0, paints: new Map() }, raise = [], lifts = site.skills.map(() => 0), hops = rail ? rail.spots.map(() => 0) : [];
   let W = 1, H = 1, tall = false, ratio = 1, plan = [];
   const cityY = T + 1.9, [cw, cd] = town.size;
 
@@ -86,19 +86,19 @@ export async function createWorld(canvas, site, shots, stops, onTick, late) {
     m.compose(pos.set(p.at[0] + o.x + dx, p.at[1] + o.y + lift, p.at[2] + o.z + dz), quat, size.set(o.s * o.sx, o.s * o.sy, o.s * o.sz).multiplyScalar(scale)).premultiply(root); commit(p);
   }
   /** Kapling: grow = lapisan muncul dari bawah ke atas; build = lapisan turun satu per satu dan terpasang; hold = bongkar paksa. */
-  function setLot(lot, grow, build, hold = 0) {
+  function setLot(lot, grow, build, hold = 0, up = null) { // up = tinggi tiap lapisan yang sedang disusuri dengan papan ketik
     if (grow <= 0.001) return hideLot(lot);
     const L = lot.layers.length, n = L - 1;
     for (const p of lot.parts) {
       const k = p.layer, a = part(grow, k / L * 0.62, k / L * 0.62 + 0.38), q = part(build * (n + 0.9), (k - 1) + p.order * 0.35, k + 0.55 + p.order * 0.35);
       const away = k ? Math.max(1 - glide(q), hold) : 0, snap = q > 0.86 && q < 1 && !hold ? Math.sin((q - 0.86) / 0.14 * Math.PI) * 0.05 : 0;
-      place(p, a <= 0 ? 0 : back(a), p.lift * away - snap, p.turn * away * 0.22);
+      const high = Math.max(p.lift * away, up?.[k] ?? 0); place(p, a <= 0 ? 0 : back(a), high - snap, p.turn * (high > p.lift * away ? high / p.lift : away) * 0.22);
     }
   }
   /** Setinggi apa kapling masih menjulang (1 = terbongkar penuh, 0 = terpasang). */
-  function aloft(lot, build) {
+  function aloft(lot, build, up = null) {
     const n = lot.layers.length - 1; let top = lot.height;
-    for (const p of lot.parts) if (p.layer) top = Math.max(top, p.top + p.lift * (1 - glide(part(build * (n + 0.9), (p.layer - 1) + p.order * 0.35, p.layer + 0.55 + p.order * 0.35))));
+    for (const p of lot.parts) if (p.layer) top = Math.max(top, p.top + Math.max(up?.[p.layer] ?? 0, p.lift * (1 - glide(part(build * (n + 0.9), (p.layer - 1) + p.order * 0.35, p.layer + 0.55 + p.order * 0.35)))));
     return part(top, lot.height, lot.open);
   }
   const hideLot = (lot) => { for (const p of lot.parts) show(p, false); };
@@ -190,9 +190,11 @@ export async function createWorld(canvas, site, shots, stops, onTick, late) {
     if (deckIn > 0) { state.orbit += TURN * dt * state.run; state.whole += TURN * dt * state.run; }
     /* diklik: bangunan menyusul ke keadaan yang diminta berapa pun posisi gulirnya, lalu kembali mengikuti gulir setelah keduanya sama */
     const auto = built(ph.pin); if (state.own !== null) { const goal = state.open ? 0 : 1; state.own += clamp(goal - state.own, -dt / 1.1, dt / 1.1); if (state.own === goal && Math.abs(auto - goal) < 0.01) state.own = null; }
+    const pile = lot.layers, down = pile.length - 1 - state.peel; let apart = 0; // disusuri: lapisan di atas "down" terangkat dengan jarak yang sama seperti saat dibongkar
+    for (let k = 1; k < pile.length; k++) { const goal = k > down ? pile[k].lift - pile[Math.max(0, down)].lift : 0; raise[k] = (raise[k] ?? 0) + (goal - (raise[k] ?? 0)) * (1 - Math.exp(-dt * 6)); apart = Math.max(apart, raise[k]); }
     const grow = Math.min(part(ph.in, 0.6, 1), 1 - part(ph.out, 0, 0.4)), build = state.own ?? auto, theta = YAW + state.orbit + [0, 0.1, -0.1][cur % 3] + sway * 1.6 + state.px * 0.09 + state.spin + (1 - ease(part(ph.in, 0.55, 1))) * -1.5 + ease(part(ph.out, 0, 0.45)) * 1.1;
     if (!hero && !final) lots.forEach((l) => { if (l !== lot || g0 <= 0.6) hideLot(l); });
-    if (!hero && !final && g0 > 0.6) { base(0, 0, 0, theta, 1 + state.press * 0.5, 1 - state.press); setLot(lot, grow, build); }
+    if (!hero && !final && g0 > 0.6) { base(0, 0, 0, theta, 1 + state.press * 0.5, 1 - state.press); setLot(lot, grow, build, 0, raise); }
     state.grow = hero || final || g0 <= 0.6 ? 0 : grow; state.build = build; deck.color(state.paints.get(cur) ?? colors[cur - FIRST] ?? HOUSE);
     deck.update(dt, { size: hero ? 0 : deckIn, a: j - FIRST, b: Math.min(j - FIRST + 1, ABOUT - FIRST), flip: part(k0, 0.3, 0.68), drop: part(g0, 0.46, 0.74), needle: Math.min(part(cur === FIRST ? g0 : ph.in, 0.76, 1), 1 - part(ph.out, 0, 0.14), 1 - state.rest), lit: state.point, turn: theta - state.orbit + state.whole });
 
@@ -207,7 +209,7 @@ export async function createWorld(canvas, site, shots, stops, onTick, late) {
     });
 
     /* kamera: selalu lurus dari depan, benda di tengah */
-    const pose = (n, out) => { const p = plan[n], open = n < FIRST || n > ABOUT ? 0 : aloft(lots[n - FIRST], n === cur ? build : built(phase(n, s).pin)); return blend(out, p.shut, p.wide, open); };
+    const pose = (n, out) => { const p = plan[n], open = n < FIRST || n > ABOUT ? 0 : aloft(lots[n - FIRST], n === cur ? build : built(phase(n, s).pin), n === cur ? raise : null); return blend(out, p.shut, p.wide, open); };
     pose(i, from); const zoom = i === 0 ? part(f, 0.3, 0.95) : i === ABOUT ? part(f, 0.18, 0.62) : f; if (plan[i + 1]) blend(cam, from, pose(i + 1, to), glide(zoom)); else Object.assign(cam, from);
     if (k0 > 0.16 && k0 < 0.84) blend(cam, cam, plan[i].flip, ease(Math.min(part(k0, 0.16, 0.42), 1 - part(k0, 0.6, 0.84)))); // mundur selagi piringan dibalik
     const pitch = clamp(cam.pitch - state.py * 0.025 + (1 - ease(state.intro)) * 0.12, 0.1, 1.3), dist = cam.dist * (1.02 + (1 - ease(state.intro)) * 0.25);
@@ -217,12 +219,12 @@ export async function createWorld(canvas, site, shots, stops, onTick, late) {
     /* cahaya */
     const night = ease(part(cam.night, 0.2, 1)); U.uNight.value = night; town.halo.visible = night > 0.01; town.halo.material.opacity = night * 0.85;
     stage.update({ A: plan[i], B: plan[i + 1] ?? plan[i], mix: ease(part(f, 0.15, 0.85)), t, night, half: cam.half, aspect: W / H, late: part(s, plan[FIRST].a, plan[ABOUT].b), wallZ: cam.wall });
-    onTick?.({ plan, s, tall, H, W, stop: now, index: here, night, grid: hero || join > 0.95, open: now.kind === "project" || now.kind === "about" ? (1 - build) * (cur === here ? grow : 0) : 0, apart: state.own !== null ? state.open : build < 0.5, build, lot: cur === here ? lot : null, pick: Math.round(state.pick), crate: here === INDEX, step: here === TL ? Math.round(state.ride) : -1, card: tall ? dealt(phase(here, s).pin, now.cards) : 0, flick: state.pick, at });
+    onTick?.({ plan, s, tall, H, W, stop: now, index: here, night, grid: hero || join > 0.95, wide: (1 - build) * (cur === here ? grow : 0), open: now.kind === "project" || now.kind === "about" ? Math.max(1 - build, clamp(apart / 1.2)) * (cur === here ? grow : 0) : 0, apart: state.peel > 0 || (state.own !== null ? state.open : build < 0.5), build, lot: cur === here ? lot : null, pick: Math.round(state.pick), crate: here === INDEX, step: here === TL ? Math.round(state.ride) : -1, card: tall ? dealt(phase(here, s).pin, now.cards) : 0, flick: state.pick, at });
     post.render(scene, camera, { bloom: lerp(0.03, 0.2, night), focus: dist, range: cam.range, night, heart: V.set(0.5 + cam.sx, 0.5 + cam.sy, 0) });
   }
   const spot = [0, 0, 0], turned = (x, z, a) => { spot[0] = x * Math.cos(a) + z * Math.sin(a); spot[1] = cityY; spot[2] = z * Math.cos(a) - x * Math.sin(a); return spot; };
   /** Titik di layar untuk ujung kanan sebuah lapisan bangunan. */
-  const tip = { x: 0, y: 0 }, at = (lot, k, amount) => { const l = lot.layers[k]; V.set(7.2, l.y + l.lift * amount, 1).project(camera); tip.x = (V.x + 1) / 2 * W; tip.y = (1 - V.y) / 2 * H; return tip; };
+  const tip = { x: 0, y: 0 }, at = (lot, k, amount) => { const l = lot.layers[k]; V.set(7.2, l.y + Math.max(l.lift * amount, raise[k] ?? 0), 1).project(camera); tip.x = (V.x + 1) / 2 * W; tip.y = (1 - V.y) / 2 * H; return tip; };
 
   /* ---- menunjuk benda ---- */
   const ray = new THREE.Raycaster(), box = new THREE.Box3(), hit = new THREE.Vector3(), inv = new THREE.Matrix4(), local = new THREE.Ray(), mouse = new THREE.Vector2();
@@ -294,6 +296,8 @@ export async function createWorld(canvas, site, shots, stops, onTick, late) {
     /** Lengan pemutar: menghentikan atau memutar piringan. Pilihannya berlaku di semua project. */
     needle() { state.play = !state.play; return state.play; }, point(on) { state.point = on; },
     spin(d) { state.spinTo = clamp(state.spinTo + d, -2.6, 2.6); }, peek(n) { state.peek = n; }, lift(n) { state.lift = n; }, step(n) { state.step = n; },
+    /** Mengangkat n lapisan teratas bangunan yang sedang tampil; 0 = terpasang semua. */
+    peel(n) { state.peel = n; if (n && (state.own !== null || state.build < 0.5)) { state.own ??= state.build; state.open = false; } }, layers: (n) => lots[n].layers.length - 1,
     /** Gambar yang menyusul; perubahan dikirim ke kartu grafis lewat refresh() supaya tidak tersendat berkali-kali. */
     fill: (id, im) => atlas.fill(id, im), refresh() { atlas.texture.needsUpdate = true; },
     /** Warna pemutar untuk benda yang sedang tampil; null = kembali ke warna asli project. */

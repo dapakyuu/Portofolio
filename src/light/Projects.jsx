@@ -71,16 +71,6 @@ function Stack({ items, focus }) {
     const el = list.current.children[items.findIndex((p) => p.id === focus)];
     if (el) window.scrollTo(0, list.current.getBoundingClientRect().top + scrollY + [...list.current.children].indexOf(el) * el.offsetHeight - (parseFloat(getComputedStyle(el).top) || 0) + 2);
   }, []); // eslint-disable-line
-  // panah kiri dan kanan berpindah project selama daftarnya di layar
-  useEffect(() => {
-    if (!on) return;
-    const key = (e) => {
-      const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-      if (d && !e.ctrlKey && !e.altKey && !e.metaKey && !e.target.closest?.("input, textarea")) { e.preventDefault(); goTo(active + d); }
-    };
-    addEventListener("keydown", key);
-    return () => removeEventListener("keydown", key);
-  }, [on, active]);
 
   return (
     <>

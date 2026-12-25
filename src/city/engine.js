@@ -55,6 +55,39 @@ export async function startCity({ root, site, places, onStatus, onJump, onWrite,
     ride = requestAnimationFrame(step);
   }
   const here = () => (aim >= 0 ? aim : world.state.now), spot = () => [here(), aim >= 0 ? aimCard : card], move = (d, [i, at] = spot()) => { const c = at + d; if (c >= 0 && c < cardsIn(i)) travel(i, c); else if (kinds[i + d]) travel(i + d, d < 0 ? cardsIn(i + d) - 1 : 0); };
+  /* papan ketik: kanan dan kiri pindah satu tahap (tiap project juga satu tahap), bawah dan atas menyusuri isi tahap itu satu per satu */
+  let picked = [-1, -1], glowing = []; // [tahap, isi yang ditunjuk]; -1 = belum menunjuk apa pun
+  const cardsOf = (i) => kinds[i].el.querySelectorAll("[data-card]"), keysOf = (i) => kinds[i].el.querySelectorAll(".foot a, .foot button");
+  const itemsIn = (i) => {
+    const { kind, n } = kinds[i];
+    if (kind === "project") return world.layers(n); if (kind === "index") return titles.length; if (kind === "contact") return keysOf(i).length;
+    return isTall() ? 0 : { skills: skills.length, timeline: steps.length, about: cardsOf(i).length }[kind] ?? 0; // di layar tegak isinya sudah berupa kartu
+  };
+  const glow = (list) => { for (const e of glowing) e.classList.remove("now"); glowing = list; for (const e of list) e.classList.add("now"); };
+  /** Teknologi yang menempel pada sebuah lapisan bangunan; sama dengan garis penunjuknya di labels(). */
+  const layerOf = (i, n, L) => (n === 1 ? L : 1 + Math.round((n - 1 - i) * (L - 1) / (n - 1)));
+  function show() {
+    const [i, k] = picked, { kind, el, n } = kinds[i]; el.classList.toggle("pick", k >= 0);
+    if (kind === "skills") lift(k); else if (kind === "timeline") world.step(k); else if (kind === "index") world.peek(k);
+    else if (kind === "about") glow(k < 0 ? [] : [cardsOf(i)[k]]);
+    else if (kind === "contact") { const a = keysOf(i)[k]; if (a) a.focus({ preventScroll: true, focusVisible: true }); else if (el.contains(document.activeElement)) document.activeElement.blur(); }
+    else if (kind === "project") { // lapisan teratas terangkat lebih dulu
+      world.peel(k + 1); const L = world.layers(n), list = [...el.querySelectorAll(".stack li")], at = list.map((_, j) => layerOf(j, list.length, L)), near = Math.min(...at.filter((x) => x >= L - k)); glow(k < 0 ? [] : list.filter((_, j) => at[j] === near));
+    }
+  }
+  const unpick = () => { if (picked[0] < 0) return; if (picked[0] === world.state.now) { picked[1] = -1; show(); } picked = [-1, -1]; };
+  /** Tiba di tahap lain: penunjuk tahap sebelumnya dilepas, lalu isi yang diminta papan ketik ditunjuk. */
+  const arrive = (index) => { for (const k of kinds) k.el.classList.remove("pick"); glow([]); lift(-1); world?.step(-1); world?.peek(-1); world?.peel(0); if (picked[0] === index) show(); else if (aim < 0) picked = [-1, -1]; };
+  const leap = (d) => { const i = here() + d; if (kinds[i]) { unpick(); travel(i); } };
+  function inch(d) {
+    const i = here(), n = itemsIn(i), low = kinds[i].kind === "index" ? 0 : -1, k = (picked[0] === i ? picked[1] : low) + d; // di daftar project sampul pertama memang sudah di depan
+    if (n && k >= low && k < n) { picked = [i, k]; if (world.state.now === i) show(); if (aim !== i && Math.abs(scrollY - rest(i, 0)) > innerHeight * 0.15) travel(i); return; }
+    if (!kinds[i + d] && !(cardsIn(i) > 1)) return;
+    unpick(); if (d < 0 && kinds[i - 1] && itemsIn(i - 1) && !(cardsIn(i) > 1 && spot()[1] > 0)) picked = [i - 1, itemsIn(i - 1) - 1];
+    move(d);
+  }
+  /** Tombol Bongkar, tombol B, dan klik pada bangunan; bila sedang disusuri per lapisan, bangunannya dirakit kembali. */
+  const rebuild = () => (world.state.peel ? unpick() : world.toggle());
   function go(id, focus) {
     const i = kinds.findIndex((k) => k.id === id); if (i < 0) return false;
     travel(i); if (focus) { const h = kinds[i].el.querySelector("h1, h2"); h.tabIndex = -1; h.focus({ preventScroll: true }); }
@@ -81,7 +114,7 @@ export async function startCity({ root, site, places, onStatus, onJump, onWrite,
     if (!stuck) { stuck = list; list.classList.add("tied"); const c = list.closest(".copy").getBoundingClientRect(); list.home = [...list.children].map((li) => { const r = li.getBoundingClientRect(); return [r.left, r.top - c.top + r.height / 2, r.height]; }); }
     const n = list.children.length, top = list.closest(".copy").getBoundingClientRect().top, L = now.lot.layers.length - 1, k = Math.min(1, now.open * 1.6), e = k * k * (3 - 2 * k), cap = list.previousElementSibling; let low = -1e9;
     [...list.children].forEach((li, i) => {
-      const up = n - 1 - i, layer = n === 1 ? L : 1 + Math.round(up * (L - 1) / (n - 1)), p = now.at(now.lot, layer, now.open), [x, y, h] = list.home[i], want = Math.max(p.y - top, low + h + 6); low = want;
+      const p = now.at(now.lot, layerOf(i, n, L), now.wide), [x, y, h] = list.home[i], want = Math.max(p.y - top, low + h + 6); low = want;
       li.style.transform = `translateY(${((want - y) * e).toFixed(1)}px)`; li.style.setProperty("--l", `${Math.max(0, (x - p.x - 14) * e).toFixed(0)}px`); li.style.setProperty("--o", e.toFixed(2)); if (!i) cap.style.transform = li.style.transform;
     });
   }
@@ -114,7 +147,7 @@ export async function startCity({ root, site, places, onStatus, onJump, onWrite,
     // teks memudar saat keluar-masuk layar, memberi ruang untuk adegan perakitan
     now.plan.forEach((p, k) => { const d = now.s < p.a ? (p.a - now.s) * 1.15 : now.s > p.b ? (now.s - p.b) * 1.5 : 0, o = Math.round(clamp(1.12 - d / (now.H * 0.26), 0, 1) * 50) / 50, c = copies[k]; if (c.o !== o) { c.o = o; c.style.opacity = o; c.style.visibility = o ? "" : "hidden"; } });
     if (now.index !== last) {
-      last = now.index; html.classList.toggle("sides", now.stop.kind !== "hero" && now.stop.kind !== "contact"); swatches(now); lift(-1); world?.step(-1);
+      last = now.index; html.classList.toggle("sides", now.stop.kind !== "hero" && now.stop.kind !== "contact"); swatches(now); arrive(now.index);
       paint.classList.toggle("on", now.stop.kind === "project" || now.stop.kind === "about"); $(".hint").classList.toggle("on", now.stop.kind === "hero");
     }
     card = Math.round(now.card); seen = [now.index, card]; if (aim < 0) tell(now.index, card);
@@ -153,11 +186,11 @@ export async function startCity({ root, site, places, onStatus, onJump, onWrite,
   }, { passive: true });
   addEventListener("pointerdown", (e) => { down = [e.clientX, e.clientY]; if (e.button || busy() || !free(e)) return; if (world.pick(e.clientX, e.clientY)?.kind === "lot") { drag = { x: e.clientX, far: 0 }; world.tap(); } });
   let turned = false;
-  for (const n of ["pointerup", "pointercancel"]) addEventListener(n, () => { turned = !!drag; if (drag && drag.far <= 5 && n === "pointerup") world.toggle(); drag = null; html.classList.remove("grab"); });
+  for (const n of ["pointerup", "pointercancel"]) addEventListener(n, () => { turned = !!drag; if (drag && drag.far <= 5 && n === "pointerup") rebuild(); drag = null; html.classList.remove("grab"); });
   addEventListener("click", (e) => {
     if (busy()) return;
     const a = e.target.closest?.('a[href^="#"]'); if (a && root.contains(a)) { if (go(a.hash.slice(1), e.detail === 0)) e.preventDefault(); return; }
-    if (e.target.closest?.(".take")) return world.toggle();
+    if (e.target.closest?.(".take")) return rebuild();
     if (e.target.closest?.("[data-write]")) return onWrite();
     const b = e.target.closest?.("[data-look]");
     if (b) { const p = site.projects[b.dataset.look]; look.querySelector("img").src = p.image; look.querySelector("img").alt = `Tampilan ${brief(p.title)}`; look.querySelector("p").textContent = brief(p.title); return look.showModal(); }
@@ -198,14 +231,14 @@ export async function startCity({ root, site, places, onStatus, onJump, onWrite,
     if (busy() || e.altKey || e.target.closest?.("input, textarea, select, [contenteditable], .tune-panel")) return;
     if (e.key === "/" || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) { e.preventDefault(); return onJump(); }
     if (e.ctrlKey || e.metaKey || e.shiftKey) return;
-    const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key], to = { Home: "beranda", End: "kontak", 1: "keahlian", 2: "riwayat", 3: "project", 4: "tentang", 5: "kontak" }[e.key];
-    if (d) { e.preventDefault(); if (e.repeat && e.timeStamp - pressed < 420) return; pressed = e.timeStamp; move(d); }
+    const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key], along = e.key === "ArrowLeft" || e.key === "ArrowRight", to = { Home: "beranda", End: "kontak", 1: "keahlian", 2: "riwayat", 3: "project", 4: "tentang", 5: "kontak" }[e.key];
+    if (d) { e.preventDefault(); if (e.repeat && e.timeStamp - pressed < 420) return; pressed = e.timeStamp; if (along) leap(d); else inch(d); }
     else if (to) { e.preventDefault(); go(to); }
-    else if (e.key.toLowerCase() === "b" && world.state.grow > 0.5) world.toggle();
+    else if (e.key.toLowerCase() === "b" && world.state.grow > 0.5) rebuild();
     else if (e.key.toLowerCase() === "p" && world.state.grow > 0.5) { world.needle(); if (over?.kind === "arm") tag.textContent = armText(); }
     else if (e.key === " " || e.key.startsWith("Page")) halt();
   });
-  for (const n of ["wheel", "touchmove"]) addEventListener(n, () => { if (ride > 0) halt(); world.step(-1); }, { passive: true }); // kereta kembali mengikuti scroll
+  for (const n of ["wheel", "touchmove"]) addEventListener(n, () => { if (ride > 0) halt(); unpick(); world.step(-1); }, { passive: true }); // kereta kembali mengikuti scroll
   canvas.addEventListener("putus", () => { world.stop(); onLost(); });
 
   const start = () => { for (const c of copies) c.o = null; world.start(); };
