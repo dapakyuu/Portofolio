@@ -38,7 +38,7 @@ export default function ContentProvider({ children }) {
       <div className="boot" role="alert">
         <p>Konten portofolio gagal dimuat. Periksa koneksi internet kamu, lalu coba lagi.</p>
         <button type="button" className="brick" onClick={load}>
-          Muat ulang
+          Muat Ulang
         </button>
       </div>
     );

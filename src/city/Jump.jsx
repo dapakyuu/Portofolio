@@ -33,7 +33,7 @@ export default function Jump({ open, onClose, places, onGo }) {
   };
 
   return (
-    <dialog className="jump" ref={box} aria-label="Lompat ke bagian lain" onClose={onClose} onClick={(e) => e.target === e.currentTarget && onClose()}>
+    <dialog className="jump" ref={box} aria-label="Lompat ke Bagian Lain" onClose={onClose} onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="jump-top">
         <input
           type="text" role="combobox" aria-expanded="true" aria-controls="jump-list" aria-activedescendant={found[at] ? `jump-${found[at].id}` : undefined}

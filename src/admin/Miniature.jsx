@@ -44,35 +44,35 @@ export default function Miniature({ site, project: p, color, taken, onChange }) 
           : <button type="button" className="brick" aria-pressed={apart} onClick={() => setApart(scene.current.toggle())}>{apart ? "Rakit" : "Bongkar"}</button>}
       </div>
       <div className="f">
-        <label htmlFor="warna">Warna {hand ? "sampul" : "bangunan"} dan pemutar</label>
+        <label htmlFor="warna">Warna {hand ? "Sampul" : "Bangunan"} dan Pemutar</label>
         <div className="color">
           <input id="warna" type="color" value={color} onChange={(e) => onChange({ ...p, color: e.target.value })} />
           <span>{p.color ? color : `${color}, dipilihkan otomatis`}</span>
-          {p.color && <button type="button" className="link" onClick={() => onChange({ ...p, color: undefined })}>Pilihkan otomatis</button>}
+          {p.color && <button type="button" className="link" onClick={() => onChange({ ...p, color: undefined })}>Pilihkan Otomatis</button>}
         </div>
         {taken && <p className="f-hint">Mirip dengan warna {taken}.</p>}
       </div>
       {own && (
         <div className="f" role="group" aria-label="Jenis miniatur">
           <div className="picks">
-            <button type="button" aria-pressed={hand} onClick={() => set(undefined)}>Buatan tangan</button>
-            <button type="button" aria-pressed={!hand} onClick={() => set(p.mini ?? {})}>Dibuat otomatis</button>
+            <button type="button" aria-pressed={hand} onClick={() => set(undefined)}>Buatan Tangan</button>
+            <button type="button" aria-pressed={!hand} onClick={() => set(p.mini ?? {})}>Dibuat Otomatis</button>
           </div>
         </div>
       )}
       {!hand && (
         <>
           <div className="f" role="group" aria-label="Bentuk bangunan">
-            <span className="f-name">Bentuk bangunan</span>
+            <span className="f-name">Bentuk Bangunan</span>
             <div className="picks">
               <button type="button" aria-pressed={!p.mini?.bentuk} onClick={() => change({ bentuk: undefined })}>Otomatis ({SHAPES[auto.bentuk][0]})</button>
               {Object.entries(SHAPES).map(([k, [name]]) => <button key={k} type="button" aria-pressed={p.mini?.bentuk === k} onClick={() => change({ bentuk: k })}>{name}</button>)}
             </div>
           </div>
           <div className="f" role="group" aria-label="Hiasan">
-            <span className="f-name">Hiasan, paling banyak tiga</span>
+            <span className="f-name">Hiasan, Paling Banyak Tiga</span>
             <div className="picks">
-              <button type="button" aria-pressed={!p.mini?.hiasan} onClick={() => change({ hiasan: undefined })}>Otomatis dari teknologi</button>
+              <button type="button" aria-pressed={!p.mini?.hiasan} onClick={() => change({ hiasan: undefined })}>Otomatis dari Teknologi</button>
               {Object.entries(DECOR).map(([k, [name]]) => <button key={k} type="button" className={p.mini?.hiasan ? "" : "soft"} aria-pressed={now.hiasan.includes(k)} onClick={() => decor(k)}>{name}</button>)}
             </div>
           </div>

@@ -63,15 +63,15 @@
       "intro": "Lulusan Teknik Komputer UPI yang fokus pada pengembangan web dan Machine Learning, mulai dari ide hingga menjadi produk yang bisa dipakai banyak orang."
     },
     "skills": {
-      "title": "Apa yang saya kerjakan",
+      "title": "Apa yang Saya Kerjakan",
       "subtitle": "Bidang yang saya kuasai dari pendidikan, pelatihan, dan project yang telah saya kerjakan."
     },
     "timeline": {
-      "title": "Riwayat hidup",
+      "title": "Riwayat Hidup",
       "subtitle": "Pendidikan, pekerjaan, dan pencapaian, diurutkan dari yang paling awal."
     },
     "projects": {
-      "title": "Karya yang pernah saya buat",
+      "title": "Karya yang Pernah Saya Buat",
       "subtitle": "Dari riset, tugas kuliah, dan magang hingga project pribadi.",
       "categoryOrder": [
         "Web",
@@ -79,10 +79,10 @@
       ]
     },
     "about": {
-      "title": "Kenalan lebih dekat"
+      "title": "Kenalan Lebih Dekat"
     },
     "contact": {
-      "title": "Mari bekerja sama",
+      "title": "Mari Bekerja Sama",
       "subtitle": "Punya ide project, tawaran kerja, atau sekadar ingin menyapa? Kirim pesan di bawah ini."
     }
   },
@@ -180,6 +180,7 @@
       "story": "AI-Powered Interview Assessment System, penilaian wawancara dengan LLM dan analisis multimodal."
     }
   ],
+  "music": [],
   "projects": [
     {
       "id": "forensa-verifikasi-dokumen-berbasis-ai",

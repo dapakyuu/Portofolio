@@ -20,6 +20,7 @@ html:not(.ready) :is(.bar, .hint) { display: none; }
 .find { background: none; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--fg) 55%, transparent); }
 .find:hover { background: color-mix(in srgb, var(--fg) 13%, transparent); }
 .mode { background: var(--paper); color: var(--ink); box-shadow: 0 4px 0 #cfc4a8; }
+.city .menu, .nav-jump { display: none; }
 .mode:hover { transform: translateY(1px); box-shadow: 0 3px 0 #cfc4a8; }
 kbd { font: inherit; font-size: 0.88em; padding: 1px 7px; border-radius: 5px; box-shadow: inset 0 0 0 1.5px currentColor; margin-left: 4px; white-space: nowrap; }
 
@@ -159,25 +160,28 @@ kbd { font: inherit; font-size: 0.88em; padding: 1px 7px; border-radius: 5px; bo
 /* layar tegak: judul di atas panggung, miniatur di tengah, kartu kecil di bawah, kendali di tepi bawah */
 @media (max-width: 860px), (max-aspect-ratio: 105/100), (max-height: 519px) {
   body { font-size: 15px; line-height: 1.45; }
-  .city header { padding: 8px 16px; background: var(--paper); color: var(--ink); --fg: var(--ink); }
-  .brand { font-size: 18px; }
-  .mode { font-size: 15px; background: var(--ink); color: var(--paper); box-shadow: none; }
+  .city header { padding: 0 max(18px, 4vw); height: 60px; gap: 8px; background: var(--petrol-deep); }
+  .brand { font-size: 20px; margin-right: auto; }
+  .mode { background: var(--brick); color: #fff; box-shadow: 0 4px 0 var(--brick-low); } .mode:hover { box-shadow: 0 3px 0 var(--brick-low); }
+  .city .menu { display: grid; place-items: center; width: 46px; height: 46px; margin-right: -10px; padding: 0; border: 0; border-radius: 10px; background: none; font-size: 27px; }
+  .city header nav { position: absolute; left: 0; right: 0; top: 100%; display: none; margin: 0; padding: 8px max(18px, 4vw) 18px; background: var(--petrol-deep); box-shadow: 0 16px 24px rgb(4 20 22 / 0.4); } .city header.open nav { display: grid; }
+  .city header nav :is(a, button) { padding: 12px; border: 0; border-radius: 8px; background: none; font-size: 16px; font-weight: 600; text-align: left; } .city header nav a[aria-current] { background: var(--paper); color: var(--ink); } .nav-jump { display: block; }
   .find, .map, .paint, .hint { display: none; }
-  .city main::before { background: linear-gradient(180deg, rgb(4 24 25 / 0.86) 56px, rgb(4 24 25 / 0.55) 150px, transparent 250px); }
+  .city main::before { background: linear-gradient(180deg, rgb(4 24 25 / 0.86) 60px, rgb(4 24 25 / 0.55) 150px, transparent 250px); }
   .bar { left: 0; right: 0; bottom: 0; translate: none; gap: 8px; padding: 8px 12px max(8px, env(safe-area-inset-bottom)); background: var(--paper); color: var(--ink); --fg: var(--ink); }
   .prev, .next { width: 56px; height: 46px; border-radius: 10px; background: var(--ink); color: var(--paper); box-shadow: none; } :is(.prev, .next):hover { box-shadow: none; }
   .where { display: block; flex: 1; min-height: 46px; padding: 6px 10px; border: 0; border-radius: 10px; background: rgb(27 38 54 / 0.08); font-weight: 700; line-height: 1.2; }
   .stop { --cw: min(82vw, 440px); height: calc(100svh + 45svh + (var(--cards) - 1) * 52svh); }
   .index.stop { height: 235svh; } .hero.stop { height: 130svh; } .contact.stop { height: 240svh; } .project.stop { height: 182svh; }
   .stop .copy { height: 100svh; overflow-x: clip; }
-  .stop .sheet { position: absolute; inset: auto 0 74px; height: auto; padding: 0; display: flex; flex-direction: column; gap: 8px; align-items: stretch; touch-action: pan-y; }
+  .stop .sheet { position: absolute; inset: auto 0 var(--floor, 74px); height: auto; padding: 0; display: flex; flex-direction: column; gap: 8px; align-items: stretch; touch-action: pan-y; }
   /* judul: tidak ikut kartu, melainkan menempel di bawah menu */
   :is(.head, .kind, .left > h2) { color: var(--paper); text-shadow: 0 1px 8px rgb(3 18 20 / 0.6); text-align: left; justify-self: stretch; pointer-events: none; }
-  .head { position: fixed; top: 68px; left: 16px; right: 16px; } .stop .copy { transform: translateZ(0); }
+  .head { position: fixed; top: 74px; left: 16px; right: 16px; } .stop .copy { transform: translateZ(0); }
   .city h1 { font-size: clamp(27px, 8.6vw, 44px); white-space: nowrap; } .roles { font-size: 15px; margin-top: 4px; line-height: 1.35; }
   .head h2 { font-size: 27px; } .head .lead { font-size: 15px; margin-top: 4px; line-height: 1.35; } .timeline .head .lead { display: none; } .rest { pointer-events: auto; }
-  .left > h2 { position: fixed; top: 68px; left: 16px; right: 16px; font-size: 27px; }
-  .project .kind { position: fixed; top: 66px; left: 16px; right: 16px; margin: 0; font-size: 14px; } .project .left > h2 { top: 88px; font-size: 22px; line-height: 1.12; }
+  .left > h2 { position: fixed; top: 74px; left: 16px; right: 16px; font-size: 27px; }
+  .project .kind { position: fixed; top: 71px; left: 16px; right: 16px; margin: 0; font-size: 14px; } .project .left > h2 { top: 93px; font-size: 22px; line-height: 1.12; }
   /* kartu */
   .hero .foot, .project .left, .deal > * > li, .deal [data-card] { border-radius: 14px; background: var(--paper); color: var(--ink); --fg: var(--ink); box-shadow: 0 4px 0 #b9a982, 0 12px 20px rgb(12 5 2 / 0.3); }
   .brick, .ghost { padding: 9px 13px; min-height: 44px; font-size: 15px; }
@@ -208,7 +212,7 @@ kbd { font: inherit; font-size: 0.88em; padding: 1px 7px; border-radius: 5px; bo
 /* ponsel miring: panggung di kiri, kartu di kanan */
 @media (min-aspect-ratio: 5/4) and (max-width: 860px) and (max-height: 640px), (min-aspect-ratio: 5/4) and (max-height: 519px) {
   .stop { --cw: calc(50vw - 24px); }
-  .stop .sheet { inset: 62px 0 66px 50%; justify-content: flex-end; overflow-x: clip; }
+  .stop .sheet { inset: 66px 0 var(--floor, 66px) 50%; justify-content: flex-end; overflow-x: clip; }
   :is(.head, .left > h2, .project .kind, .project .left > h2) { right: calc(50% + 12px); }
   .city h1 { font-size: min(34px, 4.2vw); } .head h2, .left > h2 { font-size: 23px; } .project .left > h2 { font-size: 19px; } .roles, .head .lead { font-size: 14px; }
   .deal { --gap: 40px; } .index .deal { --gap: 10px; } .project .stack { flex-wrap: nowrap; overflow: hidden; } .stack li { white-space: nowrap; }
@@ -219,9 +223,7 @@ kbd { font: inherit; font-size: 0.88em; padding: 1px 7px; border-radius: 5px; bo
   @media (max-width: 720px) { .stop { font-size: 14px; } .project .acts :is(.brick, .ghost) { font-size: 14px; padding-inline: 5px; } .deal p, .deal .set span { font-size: 13.5px; } .project .stack { display: none; } .project .about-this { -webkit-line-clamp: 5; } }
 }
 @media (max-width: 560px) {
-  .city header { padding: 6px 10px; gap: 4px; } .brand, .mode span:first-child { display: none; }
-  .city header nav { flex: 1; justify-content: space-between; } .city header nav a { padding: 11px 5px; font-size: 14px; }
-  .mode { padding: 8px 9px; font-size: 14px; } .mode::first-letter { text-transform: uppercase; }
+  .mode span { display: none; }
 }
 @media (min-width: 861px) and (min-height: 520px) and (max-width: 1420px) { .paint span { display: none; } .map { width: 42vw; } }
 @media (min-width: 861px) and (min-height: 520px) and (max-width: 1240px) { .left .acts :is(.ghost, .brick) { padding: 9px 14px; min-height: 42px; } body { font-size: 16px; } .map { width: 38vw; } .find kbd { display: none; } .hint { font-size: 14px; max-width: 14em; } }

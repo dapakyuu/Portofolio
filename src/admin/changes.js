@@ -17,6 +17,7 @@ export function changes(base, site) {
   list("timeline", "riwayat", "riwayat", (e) => e.title || "Riwayat tanpa judul", (e) => `#/riwayat/${e.id}`);
   list("skills", "keahlian", "keahlian", (s) => s.title || "Keahlian tanpa nama");
   list("links", "tautan", "kontak", (l) => l.label || "Tautan tanpa nama");
+  if (!same(base.music ?? [], site.music ?? [])) add("musik", "Diubah", `Daftar lagu, ${site.music?.length ?? 0} lagu`);
   if (!same(base.profile, site.profile)) add("profil", "Diubah", "Profil dan CV");
   for (const [k, s] of Object.entries(SECTIONS)) if (!same(base.sections[k], site.sections[k])) add("teks", "Diubah", `Teks bagian ${s.label}`);
   return out;
@@ -29,7 +30,7 @@ export function gaps(site) {
     const miss = [!p.image && "gambar", !p.tech?.length && "teknologi", !p.description && "deskripsi"].filter(Boolean);
     if (miss.length) out.push({ name: brief(p.title || "Project tanpa judul"), note: `Belum ada ${miss.join(" dan ")}`, href: `#/project/${p.id}` });
   }
-  if (!site.timeline?.length) out.push({ name: "Riwayat hidup", note: "Masih kosong, jadi bagiannya tidak tampil di situs", href: "#/riwayat" });
+  if (!site.timeline?.length) out.push({ name: "Riwayat Hidup", note: "Masih kosong, jadi bagiannya tidak tampil di situs", href: "#/riwayat" });
   if (!site.profile.cv?.length) out.push({ name: "CV", note: "Belum ada berkas PDF", href: "#/profil" });
   return out;
 }

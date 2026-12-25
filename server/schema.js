@@ -1,3 +1,5 @@
+import { readLink } from "./songs.js";
+
 /**
  * Bentuk isi situs. Satu definisi untuk dua keperluan: server memeriksa kiriman dengan ini,
  * dan halaman admin menggambar formulirnya dari sini. Kolom yang tidak terdaftar akan dibuang.
@@ -21,20 +23,20 @@ export const PROJECT = {
   image: image("Gambar", need),
   tech: tags("Teknologi", { hint: "Tekan Enter setelah tiap nama. Menjadi hiasan dan label lapisan miniatur." }),
   highlight: text("Keterangan", { max: 60, hint: "Misalnya Magang atau Publikasi Jurnal." }),
-  demo: url("Tautan web"),
-  demoLabel: text("Tulisan tombol web", { max: 40, hint: "Kosongkan untuk “Buka web”." }),
+  demo: url("Tautan Web"),
+  demoLabel: text("Tulisan Tombol Web", { max: 40, hint: "Kosongkan untuk “Buka Web”." }),
   github: url("Tautan GitHub"),
   color: { type: "color", label: "Warna" },
-  kota: { type: "bool", label: "Tampil di kota 3D" },
+  kota: { type: "bool", label: "Tampil di Kota 3D" },
   mini: { type: "mini", label: "Miniatur" },
-  fx: { type: "slug", label: "Efek khusus" },
+  fx: { type: "slug", label: "Efek Khusus" },
 };
 
 export const SECTIONS = {
-  hero: { label: "Pembuka", fields: { intro: long("Kalimat pembuka", { ...need, max: 400 }) } },
+  hero: { label: "Pembuka", fields: { intro: long("Kalimat Pembuka", { ...need, max: 400 }) } },
   skills: { label: "Keahlian", fields: { title: text("Judul", need), subtitle: long("Keterangan", { max: 300, hint: "Hanya tampil di tampilan ringan." }) } },
-  timeline: { label: "Riwayat hidup", fallback: { title: "Riwayat hidup" }, fields: { title: text("Judul", need), subtitle: long("Keterangan", { max: 300 }) } },
-  projects: { label: "Project", fields: { title: text("Judul", need), subtitle: long("Keterangan", { max: 300 }), categoryOrder: tags("Urutan kategori", { hint: "Untuk saringan di tampilan ringan. Kategori lain menyusul di belakang." }) } },
+  timeline: { label: "Riwayat Hidup", fallback: { title: "Riwayat Hidup" }, fields: { title: text("Judul", need), subtitle: long("Keterangan", { max: 300 }) } },
+  projects: { label: "Project", fields: { title: text("Judul", need), subtitle: long("Keterangan", { max: 300 }), categoryOrder: tags("Urutan Kategori", { hint: "Untuk saringan di tampilan ringan. Kategori lain menyusul di belakang." }) } },
   about: { label: "Tentang", fields: { title: text("Judul", need) } },
   contact: { label: "Kontak", fields: { title: text("Judul", need), subtitle: long("Keterangan", { max: 300 }) } },
 };
@@ -42,35 +44,43 @@ export const SECTIONS = {
 export const PROFILE = {
   name: text("Nama", need),
   photo: image("Foto", need),
-  title: text("Gelar singkat"),
+  title: text("Gelar Singkat"),
   roles: tags("Peran", { min: 1, hint: "Tekan Enter setelah tiap peran." }),
   degree: text("Jurusan", need),
   university: text("Kampus", need),
   gpa: text("IPK", { max: 10 }),
   languages: tags("Bahasa"),
   availability: text("Status"),
-  summary: lines("Cerita singkat", { min: 1, one: "paragraf" }),
-  cv: list("CV", "CV", { label: text("Nama tombol", { ...need, max: 40 }), href: { type: "pdf", label: "Berkas PDF", max: 300, required: true } }, { most: 6 }),
+  summary: lines("Cerita Singkat", { min: 1, one: "paragraf" }),
+  cv: list("CV", "CV", { label: text("Nama Tombol", { ...need, max: 40 }), href: { type: "pdf", label: "Berkas PDF", max: 300, required: true } }, { most: 6 }),
 };
 
-export const SKILL = { title: text("Nama", { ...need, max: 60 }), description: long("Uraian", { ...need, max: 400 }), tools: tags("Alat", { hint: "Tekan Enter setelah tiap nama." }) };
+/** Isi kotak keahlian yang tersedia, sama dengan model di src/city/lots-town.js. */
+export const KITS = { web: "Halaman Web", ai: "Jaringan Saraf", seluler: "Ponsel", gim: "Stik Gim dan Router", umum: "Kotak Perkakas" };
+export const SKILL = { title: text("Nama", { ...need, max: 60 }), kit: { type: "kit", label: "Model di Situs", options: KITS, hint: "Benda yang tampil di kotak keahlian. Otomatis berarti ditebak dari namanya." }, description: long("Uraian", { ...need, max: 400 }), tools: tags("Alat", { hint: "Tekan Enter setelah tiap nama." }) };
 /** Satu kejadian di riwayat hidup. Urutan tampilnya dihitung dari tanggal mulai. */
 export const STEP = {
   kind: { type: "choice", label: "Jenis", options: { pendidikan: "Pendidikan", pekerjaan: "Pekerjaan", pencapaian: "Pencapaian" }, required: true },
   title: text("Judul", { ...need, max: 80 }),
   place: text("Tempat", { max: 100 }),
-  start: month("Tanggal mulai", need),
-  end: month("Tanggal selesai", { hint: "Kosongkan bila masih berlangsung." }),
-  story: long("Cerita singkat", { max: 300 }),
+  start: month("Tanggal Mulai", need),
+  end: month("Tanggal Selesai", { hint: "Kosongkan bila masih berlangsung." }),
+  story: long("Cerita Singkat", { max: 300 }),
+};
+export const SONG = {
+  title: text("Judul Lagu", need),
+  artist: text("Artis", need),
+  url: { type: "song", label: "Tautan Lagu", max: 500, required: true, hint: "Tautan satu lagu dari YouTube, YouTube Music, atau Spotify." },
 };
 export const LINK = { label: text("Nama", { ...need, max: 40 }), href: url("Alamat", need), note: text("Keterangan", { max: 80 }) };
 
 const SITE = {
   profile: { type: "object", label: "Profil", fields: PROFILE },
   links: list("Tautan", "tautan", LINK, { ids: true, most: 12 }),
-  sections: { type: "object", label: "Teks halaman", fields: Object.fromEntries(Object.entries(SECTIONS).map(([k, s]) => [k, { type: "object", ...s }])) },
+  sections: { type: "object", label: "Teks Halaman", fields: Object.fromEntries(Object.entries(SECTIONS).map(([k, s]) => [k, { type: "object", ...s }])) },
   skills: list("Keahlian", "keahlian", SKILL, { ids: true, min: 1, most: 12 }),
-  timeline: list("Riwayat hidup", "riwayat", STEP, { ids: true, most: 24, verify: (e) => (e.kind !== "pencapaian" && e.end && e.end.slice(0, e.start.length) < e.start.slice(0, e.end.length) ? ["end", "Tanggal selesai tidak boleh sebelum tanggal mulai."] : null) }),
+  timeline: list("Riwayat Hidup", "riwayat", STEP, { ids: true, most: 24, verify: (e) => (e.kind !== "pencapaian" && e.end && e.end.slice(0, e.start.length) < e.start.slice(0, e.end.length) ? ["end", "Tanggal selesai tidak boleh sebelum tanggal mulai."] : null) }),
+  music: list("Musik", "lagu", SONG, { ids: true, most: 200 }),
   projects: list("Project", "project", PROJECT, { ids: true, min: 1, most: 120 }),
 };
 
@@ -128,6 +138,8 @@ export function check(site) {
     image: (f, v, at) => { const s = string(f, v, at); return s && !local(s, "webp|png|jpe?g|svg") ? bad(at, `${f.label} harus diunggah lewat halaman ini.`) : s; },
     pdf: (f, v, at) => { const s = string(f, v, at); return s && !local(s, "pdf") ? bad(at, `${f.label} harus diunggah lewat halaman ini.`) : s; },
     choice: (f, v, at) => (typeof v === "string" && Object.hasOwn(f.options, v) ? v : bad(at, `${f.label} belum dipilih.`)),
+    kit: (f, v, at) => (v ? (typeof v === "string" && Object.hasOwn(f.options, v) ? v : bad(at, `${f.label} tidak dikenal.`)) : undefined),
+    song: (f, v, at) => { const s = string(f, v, at); return s && readLink(s)?.kind !== "lagu" ? bad(at, "Tautan harus menuju satu lagu di YouTube, YouTube Music, atau Spotify.") : s; },
     month: (f, v, at) => { const s = string({ ...f, max: 7 }, v, at); return s && !/^(19|20)\d\d(-(0[1-9]|1[0-2]))?$/.test(s) ? bad(at, `${f.label} harus berisi tahun, misalnya 2025.`) : s; },
     color: (f, v, at) => (v ? (/^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : bad(at, "Warna harus seperti #2f6fd0.")) : undefined),
     slug: (f, v, at) => (v ? (typeof v === "string" && v.length <= 40 && SLUG.test(v) ? v : bad(at, `${f.label} tidak dikenal.`)) : undefined),
@@ -168,7 +180,7 @@ export function check(site) {
     },
   };
 
-  const value = TYPES.object({ label: "Isi situs", fields: SITE }, site, "");
+  const value = TYPES.object({ label: "Isi Situs", fields: SITE }, site, "");
   if (!errors.length && value.projects.every((p) => p.kota === false)) bad("projects", "Paling sedikit satu project harus tampil di kota 3D.");
   return { value: errors.length ? null : value, errors };
 }

@@ -59,7 +59,7 @@ export function park(L) {
 
 /** Peti bahan: satu kotak kit untuk tiap bidang keahlian. Tiap keping diberi nomor kotaknya (tray) supaya kotak bisa diangkat utuh. */
 export function trays(L, A, { skills }) {
-  const n = skills.length, cols = Math.max(1, Math.ceil(n / 2)), kits = skills.map((s) => kitOf(s.title)), hue = [C.sky, C.coral, C.yellow, C.lime, C.mint, C.orange];
+  const n = skills.length, cols = Math.max(1, Math.ceil(n / 2)), kits = skills.map((s) => kitOf(s)), hue = [C.sky, C.coral, C.yellow, C.lime, C.mint, C.orange];
   const spots = skills.map((_, k) => [(Math.floor(k / 2) - (cols - 1) / 2) * 5.9, n === 1 ? 0 : k % 2 ? 2.4 : -3.3]), own = [];
   const mark = (k) => { while (own.length < L.parts.length) own.push(k); };
   spots.forEach(([x, z], k) => { L.part({ drop: 3 + k, turn: 0.3, plan: false }, (g) => g.at(x, -0.5, z, 0, (q) => { q.slab(0, 0, 0, 5.5, 0.24, 5.2, 0.3, hue[k % 6]); q.box(0, 0.1, 2.5, 5.4, 0.9, 0.2, hue[k % 6]).box(0, 0.1, -2.5, 5.4, 0.9, 0.2, hue[k % 6]).box(-2.65, 0.1, 0, 0.2, 0.9, 5, hue[k % 6]).box(2.65, 0.1, 0, 0.2, 0.9, 5, hue[k % 6]).box(0, 0.22, 0, 5.1, 0.06, 4.8, C.white); q.pic(0, 0.55, 2.606, 4.6, 0.72, A.sign(skills[k]?.title ?? "", hue[k % 6], "#27303d", 6.4, { size: 0.74 })); })); mark(k); });

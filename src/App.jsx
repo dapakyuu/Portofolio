@@ -1,5 +1,6 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useState } from "react";
 import LightView from "./light/LightView";
+import Music from "./music/Music";
 
 const KEY = "tampilan";
 const saved = () => {
@@ -59,7 +60,7 @@ export default function App() {
   useEffect(() => window.splash?.onLight(() => change(true)), [change]);
 
   return (
-    <>
+    <Music>
       {flat && <LightView focus={focus} onOpen3d={broken ? null : () => change(false)} />}
       {opened && !broken && (
         <Guard onFail={onFail}>
@@ -68,6 +69,6 @@ export default function App() {
           </Suspense>
         </Guard>
       )}
-    </>
+    </Music>
   );
 }

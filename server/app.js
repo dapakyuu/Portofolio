@@ -3,10 +3,11 @@ import { createReadStream, existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { isHash, verifyPassword } from "./password.js";
 import { check } from "./schema.js";
+import { songsFrom } from "./songs.js";
 import { createStore } from "./store.js";
 
-const COOKIE = "cms", HOURS = 12, TRIES = 5, WINDOW = 15 * 60e3;
-const LIMIT = { login: 4096, json: 2 * 2 ** 20, image: 8 * 2 ** 20, pdf: 10 * 2 ** 20 };
+const COOKIE = "cms", HOURS = 12, TRIES = 5, WINDOW = 15 * 60e3, LETTERS = 5, HOUR = 3600e3;
+const LIMIT = { login: 4096, letter: 32 * 1024, json: 2 * 2 ** 20, image: 8 * 2 ** 20, pdf: 10 * 2 ** 20 };
 const MIME = { ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".pdf": "application/pdf" };
 
 class Refuse extends Error {
@@ -20,8 +21,8 @@ class Refuse extends Error {
  * API untuk halaman /admin. Bentuknya middleware (req, res, next), jadi dipakai server produksi (index.js) dan `npm run dev`.
  * serveFiles: ikut menyajikan isi situs dan unggahan. Di produksi tugas itu milik Nginx.
  */
-export function createCms({ dir, seed, passwordHash, secure = true, serveFiles = false, now = Date.now }) {
-  const store = createStore(dir, seed), failures = new Map();
+export function createCms({ dir, seed, passwordHash, secure = true, serveFiles = false, now = Date.now, ask = fetch }) {
+  const store = createStore(dir, seed), failures = new Map(), senders = new Map();
   let checking = 0;
   /** Dibaca tiap kali supaya sandi yang baru dibuat di komputer lokal langsung berlaku. */
   const hash = () => {
@@ -86,7 +87,32 @@ export function createCms({ dir, seed, passwordHash, secure = true, serveFiles =
     return { masuk: true };
   }
 
+  /** Pesan dari formulir kontak. Satu-satunya kiriman yang diterima tanpa masuk, jadi jumlahnya dibatasi per pengunjung. */
+  async function receive(req) {
+    const who = req.headers["x-real-ip"] ?? req.socket.remoteAddress, t = now();
+    for (const [k, v] of senders) if (v.until < t) senders.delete(k);
+    const seen = senders.get(who) ?? { count: 0, until: t + HOUR };
+    if (seen.count >= LETTERS) throw new Refuse(429, "Terlalu banyak pesan dikirim. Coba lagi satu jam lagi.");
+    senders.set(who, seen); seen.count++;
+    const data = await json(req, LIMIT.letter), clean = (v, most) => (typeof v === "string" ? v.trim().slice(0, most) : "");
+    if (clean(data.situs, 200)) return { terkirim: true }; // kolom tersembunyi terisi: robot
+    const letter = { nama: clean(data.nama, 120), email: clean(data.email, 160), telepon: clean(data.telepon, 40), pesan: clean(data.pesan, 5000) };
+    if (!letter.nama || !letter.pesan || !/^[^\s@]+@[^\s@]+$/.test(letter.email)) { seen.count--; throw new Refuse(422, "Nama, email, dan pesan wajib diisi dengan benar."); }
+    if (!(await store.receive(letter))) throw new Refuse(503, "Kotak pesan sedang penuh.");
+    return { terkirim: true };
+  }
+
   const ROUTES = {
+    "GET /api/pesan": () => store.mail(),
+    "PUT /api/pesan": async (req) => { const { id, dibaca } = await json(req, LIMIT.login); return store.mark(id, dibaca === true); },
+    "DELETE /api/pesan": (req, res, url) => store.discard(url.searchParams.get("id")),
+    "GET /api/lagu": async (req, res, url) => {
+      try {
+        return { songs: await songsFrom(url.searchParams.get("url") ?? "", ask) };
+      } catch (e) {
+        throw e.known ? new Refuse(422, e.message) : e;
+      }
+    },
     "GET /api/konten": () => store.read(),
     "PUT /api/konten": async (req) => {
       const { rev, content } = await json(req), { value, errors } = check(content);
@@ -120,6 +146,7 @@ export function createCms({ dir, seed, passwordHash, secure = true, serveFiles =
     if (req.method !== "GET" && req.headers["x-cms"] !== "1") throw new Refuse(403, "Permintaan ditolak.");
     if (route === "GET /api/sesi") return { masuk: await signedIn(req), siap: !!hash() };
     if (route === "POST /api/masuk") return signIn(req, res);
+    if (route === "POST /api/pesan") return receive(req);
     if (!(await signedIn(req))) throw new Refuse(401, "Sesi sudah berakhir. Masuk lagi untuk melanjutkan.");
     if (!Object.hasOwn(ROUTES, route)) throw new Refuse(404, "Alamat tidak ditemukan.");
     return ROUTES[route](req, res, url);

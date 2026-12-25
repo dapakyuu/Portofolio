@@ -30,7 +30,7 @@ function Details({ project: p }) {
       <p className="p-text">{p.description}</p>
       {p.tech?.length > 0 && <ul className="chips">{p.tech.map((t, i) => <li key={t} style={{ "--i": i }}>{t}</li>)}</ul>}
       <div className="p-links">
-        {p.demo && <a href={p.demo} className="brick" target="_blank" rel="noopener noreferrer">{p.demoLabel ?? "Buka web"}</a>}
+        {p.demo && <a href={p.demo} className="brick" target="_blank" rel="noopener noreferrer">{p.demoLabel ?? "Buka Web"}</a>}
         {p.github && <a href={p.github} className="ghost" target="_blank" rel="noopener noreferrer">Kode di GitHub</a>}
         {!p.demo && !p.github && <span className="p-private">Kode project ini tidak dipublikasikan.</span>}
       </div>
@@ -101,7 +101,7 @@ function Stack({ items, focus }) {
           </li>
         ))}
       </ol>
-      <nav className={`rail${on ? " on" : ""}`} aria-label="Lompat ke project">
+      <nav className={`rail${on ? " on" : ""}`} aria-label="Lompat ke Project">
         {items.map((p, i) => <button key={p.id} type="button" style={tint(p)} aria-label={p.title} aria-current={i === active ? "true" : undefined} onClick={() => goTo(i)}><span>{p.title}</span></button>)}
       </nav>
     </>
@@ -167,7 +167,7 @@ export default function Projects({ focus }) {
         <Reveal as="h2">{t.title}</Reveal>
         <Reveal as="p" className="sub">{t.subtitle}</Reveal>
         <Reveal className="tools">
-          <div className="views" role="group" aria-label="Tampilan project">
+          <div className="views" role="group" aria-label="Tampilan Project">
             {VIEWS.map(([id, label, Icon]) => <button key={id} type="button" aria-pressed={view === id} onClick={() => change(id)}><Icon /> {label}</button>)}
           </div>
           <div className="filters" role="group" aria-label="Kategori">

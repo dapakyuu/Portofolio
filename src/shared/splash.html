@@ -32,7 +32,7 @@
   </div>
   <b aria-hidden="true">0%</b>
   <p role="status">Memuat halaman</p>
-  <button type="button" class="wait">Buka tampilan ringan</button>
+  <button type="button" class="wait">Buka Tampilan Ringan</button>
 </div>
 <script>
   /* to(nilai, batas, tulisan): progres sudah sampai nilai; selagi menunggu tahap berikutnya merayap pelan ke arah batas. */
@@ -58,7 +58,7 @@
       open: function (s) { if (on) return; on = true; shown = 0; goal = 20; cap = 60; text.textContent = s; box.hidden = false; box.className = ""; root.classList.add("splashing"); offer(); requestAnimationFrame(step); },
       done: function () { if (!on) return; on = false; clearTimeout(clock); shown = 100; draw(); root.classList.remove("splashing"); setTimeout(function () { if (on) return; box.className = "gone"; setTimeout(function () { if (!on) box.hidden = true; }, 600); }, 160); }
     };
-    addEventListener("error", function (e) { if (on && e.target.tagName === "SCRIPT") { broken = true; cap = goal; text.textContent = "Halaman gagal dimuat. Periksa koneksi internet kamu."; key.textContent = "Muat ulang"; key.className = ""; } }, true);
+    addEventListener("error", function (e) { if (on && e.target.tagName === "SCRIPT") { broken = true; cap = goal; text.textContent = "Halaman gagal dimuat. Periksa koneksi internet kamu."; key.textContent = "Muat Ulang"; key.className = ""; } }, true);
     root.classList.add("splashing"); offer(); draw(); requestAnimationFrame(step);
   })();
 </script>

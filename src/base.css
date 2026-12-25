@@ -33,6 +33,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .cv-list a:hover { background: rgb(27 38 54 / 0.09); }
 
 .form { display: grid; gap: 14px; --fg: var(--ink); color: var(--ink); }
+.trap { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .field { display: grid; gap: 5px; font-weight: 600; }
 .field input, .field textarea { width: 100%; padding: 11px 13px; border: 2px solid #8d7f66; border-radius: 9px; background: #fffdf7; color: var(--ink); font: inherit; font-weight: 400; resize: vertical; }

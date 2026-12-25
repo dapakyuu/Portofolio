@@ -1,13 +1,16 @@
 import { createContext, useContext, useId, useRef, useState } from "react";
 import { HiArrowDown, HiArrowUp, HiX } from "react-icons/hi";
 import { MONTHS } from "../shared/timeline";
+import { guess } from "../shared/kits";
 import { api, asset, shrink } from "./api";
+import Panels, { usePanels } from "./Panels";
 
 /** Pesan kesalahan per kolom, kuncinya alamat kolom seperti "projects.0.title". */
 export const Errors = createContext({});
 /** onChange menerima nilai baru, atau fungsi (nilai sekarang) => nilai baru. Bentuk fungsi dipakai supaya hasil yang datang
  *  belakangan, misalnya unggahan, tidak mengembalikan isian lain ke keadaan lama. */
 export const apply = (v, now) => (typeof v === "function" ? v(now) : v);
+export const cap = (s) => s[0].toUpperCase() + s.slice(1);
 export const move = (list, from, to) => { const out = [...list]; out.splice(to, 0, ...out.splice(from, 1)); return out; };
 
 function Shell({ f, at, id, children, as: As = "div" }) {
@@ -53,7 +56,7 @@ function Lines({ f, id, value = [], onChange }) {
           {rows.length > 1 && <button type="button" className="icon" aria-label={`Hapus ${f.one} ${n + 1}`} onClick={() => onChange(rows.filter((_, i) => i !== n))}><HiX /></button>}
         </div>
       ))}
-      <button type="button" className="add" onClick={() => onChange([...rows, ""])}>Tambah {f.one}</button>
+      <button type="button" className="add" onClick={() => onChange([...rows, ""])}>Tambah {cap(f.one)}</button>
     </div>
   );
 }
@@ -91,7 +94,7 @@ function Upload({ f, id, value, onChange, name }) {
     >
       {!pdf && (value ? <img src={asset(value)} alt="" /> : <div className="blank">Belum ada gambar</div>)}
       <div>
-        <button type="button" className="ghost" disabled={state === "Mengunggah…"} onClick={() => input.current.click()}>{value ? "Ganti" : "Pilih"} {pdf ? "PDF" : "gambar"}</button>
+        <button type="button" className="ghost" disabled={state === "Mengunggah…"} onClick={() => input.current.click()}>{value ? "Ganti" : "Pilih"} {pdf ? "PDF" : "Gambar"}</button>
         <input ref={input} id={id} type="file" hidden accept={pdf ? "application/pdf" : "image/png,image/jpeg,image/webp"} onChange={(e) => { send(e.target.files[0]); e.target.value = ""; }} />
         <p role="status">{state || (value ? value.split("/").pop() : pdf ? "Maksimal 10 MB." : "Atau seret gambar ke sini. Ukurannya disesuaikan otomatis.")}</p>
       </div>
@@ -99,32 +102,73 @@ function Upload({ f, id, value, onChange, name }) {
   );
 }
 
-/** Daftar berisi beberapa kolom, seperti tautan, keahlian, dan CV. */
-export function List({ f, at, value = [], onChange, make = () => ({}), onRow, art }) {
+/** Daftar berisi beberapa kolom, seperti tautan, keahlian, dan CV. panels: nama halaman, bila barisnya menjadi kartu yang bisa diciutkan. */
+export function List({ panels, ...p }) {
+  return panels ? <Folding page={panels} {...p} /> : <Rows {...p} />;
+}
+
+function Tools({ f, n, value, onChange }) {
+  /** Kartunya bisa pindah kolom dan dipasang ulang, jadi fokus dikembalikan ke tombol yang sama. */
+  const shift = (to, act) => { onChange(move(value, n, to)); setTimeout(() => { const at = (a) => document.querySelector(`[aria-label="${a} ${f.one} ${to + 1}"]:not(:disabled)`); (at(act) ?? at(act === "Naikkan" ? "Turunkan" : "Naikkan"))?.focus(); }, 40); };
+  return (
+    <div className="row-move">
+      <button type="button" className="icon" disabled={!n} aria-label={`Naikkan ${f.one} ${n + 1}`} onClick={() => shift(n - 1, "Naikkan")}><HiArrowUp /></button>
+      <button type="button" className="icon" disabled={n === value.length - 1} aria-label={`Turunkan ${f.one} ${n + 1}`} onClick={() => shift(n + 1, "Turunkan")}><HiArrowDown /></button>
+      <button type="button" className="icon" disabled={value.length <= (f.min ?? 0)} aria-label={`Hapus ${f.one} ${n + 1}`} onClick={() => onChange(value.filter((_, i) => i !== n))}><HiX /></button>
+    </div>
+  );
+}
+const editRow = (n, onChange, onRow) => (next) => onChange((now) => now.map((x, i) => (i !== n ? x : onRow ? onRow(apply(next, x), x) : apply(next, x))));
+
+function Folding({ page, shut, f, at, value = [], onChange, make, onRow, art, sub, extra }) {
+  const state = usePanels(page, shut), keyOf = (row, n) => (row.id && !row.fresh ? row.id : `baru-${n}`);
+  const add = () => { const row = make(); onChange([...value, row]); state.flip(keyOf(row, value.length), true); setTimeout(() => { const all = document.querySelectorAll(`[data-at="${at}.${value.length}.${Object.keys(f.fields)[0]}"] input`); all[0]?.focus(); }, 80); };
+  const items = value.map((row, n) => ({
+    id: keyOf(row, n), ats: [`${at}.${n}`], title: row.title || row.label || `${cap(f.one)} ${n + 1}`, sub: sub?.(row), art: art?.(row), tools: <Tools f={f} n={n} value={value} onChange={onChange} />,
+    body: <Fields fields={f.fields} at={`${at}.${n}`} value={row} onChange={editRow(n, onChange, onRow)} />,
+  }));
+  return (
+    <>
+      <Panels items={items} state={state} />
+      {(make || extra) && <div className="after">{make && value.length < f.most && <button type="button" className="add" onClick={add}>Tambah {cap(f.one)}</button>}{extra}</div>}
+    </>
+  );
+}
+
+function Rows({ f, at, value = [], onChange, make = () => ({}), onRow, art }) {
   return (
     <div className="rows">
       {value.map((row, n) => (
         <fieldset key={row.id && !row.fresh ? row.id : n}>
           <legend>{art?.(row)}<span>{row.title || row.label || `${f.one} ${n + 1}`}</span></legend>
-          <div className="row-move">
-            <button type="button" className="icon" disabled={!n} aria-label={`Naikkan ${f.one} ${n + 1}`} onClick={() => onChange(move(value, n, n - 1))}><HiArrowUp /></button>
-            <button type="button" className="icon" disabled={n === value.length - 1} aria-label={`Turunkan ${f.one} ${n + 1}`} onClick={() => onChange(move(value, n, n + 1))}><HiArrowDown /></button>
-            <button type="button" className="icon" disabled={value.length <= (f.min ?? 0)} aria-label={`Hapus ${f.one} ${n + 1}`} onClick={() => onChange(value.filter((_, i) => i !== n))}><HiX /></button>
-          </div>
-          <Fields fields={f.fields} at={`${at}.${n}`} value={row} onChange={(next) => onChange((now) => now.map((x, i) => (i !== n ? x : onRow ? onRow(apply(next, x), x) : apply(next, x))))} />
+          <Tools f={f} n={n} value={value} onChange={onChange} />
+          <Fields fields={f.fields} at={`${at}.${n}`} value={row} onChange={editRow(n, onChange, onRow)} />
         </fieldset>
       ))}
-      {value.length < f.most && <button type="button" className="add" onClick={() => onChange([...value, make()])}>Tambah {f.one}</button>}
+      {value.length < f.most && <button type="button" className="add" onClick={() => onChange([...value, make()])}>Tambah {cap(f.one)}</button>}
     </div>
   );
 }
 
-function Field({ f, at, value, onChange, options, name }) {
+/** Model 3D di kotak keahlian, dipilih dari gambarnya. */
+function Kit({ f, value, onChange, row }) {
+  const auto = guess(row.title);
+  return (
+    <div className="kits" role="group" aria-label={f.label}>
+      {[[undefined, "Otomatis", auto], ...Object.entries(f.options).map(([k, name]) => [k, name, k])].map(([k, name, look]) => (
+        <button key={name} type="button" aria-pressed={value === k} onClick={() => onChange(k)}><img src={`../assets/ringan/keahlian-${look}.webp`} alt="" loading="lazy" /><span>{name}</span></button>
+      ))}
+    </div>
+  );
+}
+
+function Field({ f, at, value, onChange, options, name, row }) {
   const id = useId(), note = `${id}-note`, bad = !!useContext(Errors)[at];
   if (f.type === "list") return <Shell f={f} at={at}><List f={f} at={at} value={value} onChange={onChange} /></Shell>;
   if (f.type === "bool") return (
     <div className="f f-bool"><label><input type="checkbox" role="switch" checked={value !== false} onChange={(e) => onChange(e.target.checked ? undefined : false)} /><i />{f.label}</label></div>
   );
+  if (f.type === "kit") return <Shell f={f} at={at}><Kit f={f} value={value} onChange={onChange} row={row} /></Shell>;
   if (f.type === "choice") return (
     <Shell f={f} at={at}>
       <div className="picks" role="group" aria-label={f.label}>{Object.entries(f.options).map(([k, name]) => <button key={k} type="button" aria-pressed={value === k} onClick={() => onChange(k)}>{name}</button>)}</div>
@@ -138,7 +182,7 @@ function Field({ f, at, value, onChange, options, name }) {
         : f.type === "month" ? <Month f={f} id={id} value={value} bad={bad} onChange={onChange} />
         : f.type === "image" || f.type === "pdf" ? <Upload f={f} id={id} value={value} onChange={onChange} name={name} />
         : f.type === "long" ? <textarea rows={f.max > 400 ? 5 : 3} {...common} />
-        : <input type={f.type === "url" ? "url" : "text"} placeholder={f.type === "url" ? "https://" : undefined} list={options && `${id}-list`} {...common} />}
+        : <input type={["url", "song"].includes(f.type) ? "url" : "text"} placeholder={["url", "song"].includes(f.type) ? "https://" : undefined} list={options && `${id}-list`} {...common} />}
       {options && <datalist id={`${id}-list`}>{options.map((o) => <option key={o} value={o} />)}</datalist>}
     </Shell>
   );
@@ -147,6 +191,6 @@ function Field({ f, at, value, onChange, options, name }) {
 /** Menggambar formulir dari definisi kolom di server/schema.js. */
 export default function Fields({ fields, at, value = {}, onChange, options = {}, name }) {
   return Object.entries(fields).map(([k, f]) => (
-    <Field key={k} f={f} at={`${at}.${k}`} value={value[k]} options={options[k]} name={name} onChange={(v) => onChange((now) => ({ ...now, [k]: apply(v, now?.[k]) }))} />
+    <Field key={k} f={f} at={`${at}.${k}`} value={value[k]} options={options[k]} name={name} row={value} onChange={(v) => onChange((now) => ({ ...now, [k]: apply(v, now?.[k]) }))} />
   ));
 }

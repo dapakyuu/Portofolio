@@ -7,6 +7,7 @@ import { after, before, describe, test } from "node:test";
 import { createCms } from "./app.js";
 import { hashPassword } from "./password.js";
 import { check, slugOf } from "./schema.js";
+import { readLink, songsFrom, tidy } from "./songs.js";
 
 const seed = "public/content/site.json", site = () => JSON.parse(readFileSync(seed, "utf8")), SANDI = "sandi-khusus-uji";
 const PNG = Buffer.concat([Buffer.from("89504e470d0a1a0a", "hex"), Buffer.alloc(40)]);
@@ -45,7 +46,7 @@ describe("skema", () => {
     delete s.sections.timeline;
     const r = check(s);
     assert.deepEqual(r.errors, []);
-    assert.equal(r.value.sections.timeline.title, "Riwayat hidup");
+    assert.equal(r.value.sections.timeline.title, "Riwayat Hidup");
   });
   test("tanggal dan jenis riwayat hidup diperiksa", () => {
     const at = (edit) => fails((s) => edit(s.timeline[2]));
@@ -57,11 +58,43 @@ describe("skema", () => {
     assert.deepEqual(at((e) => { e.kind = "toString"; }), ["timeline.2.kind"]);
     assert.deepEqual(at((e) => { e.kind = ["pencapaian"]; }), ["timeline.2.kind"]);
   });
+  test("lagu dan model keahlian diperiksa, isi lama tanpa keduanya tetap sah", () => {
+    const lagu = { id: "a", title: "Judul", artist: "Artis", url: "https://youtu.be/dQw4w9WgXcQ" }, s = site();
+    delete s.music;
+    assert.deepEqual(check(s).value.music, []);
+    assert.deepEqual(fails((x) => { x.music = [lagu]; }), []);
+    for (const url of ["https://youtube.com.palsu.example/watch?v=dQw4w9WgXcQ", "javascript:alert(1)", "https://www.youtube.com/playlist?list=PLFgquLnL59alCl_2TQvOiD5Vgm1hCaGSI"]) assert.deepEqual(fails((x) => { x.music = [{ ...lagu, url }]; }), ["music.0.url"], url);
+    assert.deepEqual(fails((x) => { x.music = [{ ...lagu, artist: "" }]; }), ["music.0.artist"]);
+    assert.deepEqual(fails((x) => { x.skills[0].kit = "ai"; }), []);
+    assert.deepEqual(fails((x) => { x.skills[0].kit = "toString"; }), ["skills.0.kit"]);
+  });
   test("id dibuat dari judul", () => {
     assert.equal(slugOf("Kasir — Toko Bu Ani"), "kasir-toko-bu-ani");
     assert.equal(slugOf("Kasir", ["kasir", "kasir-2"]), "kasir-3");
     assert.equal(slugOf("Kontak"), "kontak-2");
     assert.equal(slugOf("日本"), "baru");
+  });
+});
+
+describe("lagu", () => {
+  test("tautan dikenali dari semua bentuknya", () => {
+    const yt = (u) => readLink(u)?.id;
+    for (const u of ["https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=RDx", "https://music.youtube.com/watch?v=dQw4w9WgXcQ&si=a", "https://youtu.be/dQw4w9WgXcQ?t=3", "https://m.youtube.com/shorts/dQw4w9WgXcQ"]) assert.equal(yt(u), "dQw4w9WgXcQ", u);
+    assert.equal(readLink("https://open.spotify.com/intl-id/track/4cOdK2wGLETKBW3PvgPWqT?si=1").kind, "lagu");
+    assert.equal(readLink("https://open.spotify.com/album/4cOdK2wGLETKBW3PvgPWqT").kind, "daftar");
+    for (const u of ["", "bukan tautan", "https://169.254.169.254/watch?v=dQw4w9WgXcQ", "https://open.spotify.com/artist/4cOdK2wGLETKBW3PvgPWqT", "https://youtu.be/../../x"]) assert.equal(readLink(u), null, u);
+  });
+  test("judul video dirapikan", () => {
+    assert.deepEqual(tidy("Rick Astley - Never Gonna Give You Up (Official Video) (4K Remaster)", "Rick Astley"), { title: "Never Gonna Give You Up", artist: "Rick Astley" });
+    assert.deepEqual(tidy("Anti-Hero", "Taylor Swift - Topic"), { title: "Anti-Hero", artist: "Taylor Swift" });
+    assert.deepEqual(tidy("(Official Video)", "X"), { title: "(Official Video)", artist: "X" });
+  });
+  test("playlist memakai umpan resmi bila halamannya tidak terbaca, dan kegagalan dijelaskan", async () => {
+    const reply = (map) => async (u) => { const hit = Object.entries(map).find(([k]) => u.includes(k)); return new Response(hit?.[1][1] ?? "", { status: hit?.[1][0] ?? 404 }); };
+    const feed = "<feed><entry><yt:videoId>dQw4w9WgXcQ</yt:videoId><title>A &amp; B - C</title><author><name>A</name></author></entry></feed>";
+    assert.deepEqual(await songsFrom("https://www.youtube.com/playlist?list=PLFgquLnL59alCl_2TQvOiD5Vgm1hCaGSI", reply({ "/playlist": [200, "<html>"], "/feeds/": [200, feed] })), [{ url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", title: "C", artist: "A & B" }]);
+    await assert.rejects(songsFrom("https://youtu.be/dQw4w9WgXcQ", reply({ oembed: [401, ""] })), /tidak mengizinkannya/);
+    await assert.rejects(songsFrom("https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT", async () => { throw new Error("putus"); }), /tidak bisa dihubungi/);
   });
 });
 
@@ -81,7 +114,7 @@ describe("API", () => {
   after(() => { server.close(); rmSync(dir, { recursive: true, force: true }); });
 
   test("tanpa sesi semuanya ditolak", async () => {
-    for (const [m, u] of [["GET", "/api/konten"], ["PUT", "/api/konten"], ["POST", "/api/berkas"], ["GET", "/api/riwayat"], ["GET", "/api/versi?id=1"], ["GET", "/api/apa-saja"]]) assert.equal((await call(m, u, m === "GET" ? undefined : {})).status, 401, u);
+    for (const [m, u] of [["GET", "/api/konten"], ["PUT", "/api/konten"], ["POST", "/api/berkas"], ["GET", "/api/riwayat"], ["GET", "/api/versi?id=1"], ["GET", "/api/apa-saja"], ["GET", "/api/pesan"], ["PUT", "/api/pesan"], ["DELETE", "/api/pesan?id=x"], ["GET", "/api/lagu?url=x"]]) assert.equal((await call(m, u, m === "GET" ? undefined : {})).status, 401, u);
     assert.deepEqual((await call("GET", "/api/sesi")).data, { masuk: false, siap: true });
     assert.equal((await call("GET", "/api/konten", undefined, { Cookie: `cms=${clock + 1e6}.palsu` })).status, 401);
   });
@@ -133,6 +166,21 @@ describe("API", () => {
     assert.equal((await call("POST", "/api/berkas?nama=a.pdf", Buffer.from("%PDF-1.7 x"))).status, 415);
     assert.match((await call("POST", "/api/berkas?jenis=pdf&nama=CV.pdf", Buffer.from("%PDF-1.7 x"))).data.path, /\.pdf$/);
     assert.equal((await call("POST", "/api/berkas?nama=a.png", Buffer.concat([PNG, Buffer.alloc(9 * 2 ** 20)])).catch(() => ({ status: 413 }))).status, 413);
+  });
+  test("pesan pengunjung masuk ke dashboard dan dibatasi", async () => {
+    const isi = { nama: " Rani ", email: "rani@example.com", telepon: "0812", pesan: "Halo <b>" }, kirim = (body, ip = "7.7.7.7", o = {}) => call("POST", "/api/pesan", body, { Cookie: "", "X-Real-IP": ip, ...o });
+    assert.equal((await kirim(isi, "7.7.7.7", { "X-CMS": "" })).status, 403);
+    assert.equal((await kirim({ ...isi, email: "bukan" })).status, 422);
+    assert.equal((await kirim({ ...isi, pesan: "x".repeat(40000) }, "6.6.6.6")).status, 413);
+    assert.deepEqual((await kirim({ ...isi, situs: "http://spam" }, "5.5.5.5")).data, { terkirim: true });
+    const all = await Promise.all(Array.from({ length: 8 }, () => kirim(isi)));
+    assert.equal(all.filter((r) => r.status === 200).length, 5);
+    const list = (await call("GET", "/api/pesan")).data;
+    assert.equal(list.length, 5);
+    assert.deepEqual([list[0].nama, list[0].pesan, list[0].dibaca], ["Rani", "Halo <b>", false]);
+    assert.equal((await call("PUT", "/api/pesan", { id: list[0].id, dibaca: true })).data[0].dibaca, true);
+    assert.equal((await call("DELETE", `/api/pesan?id=${list[0].id}`)).data.length, 4);
+    assert.equal((await fetch(`${base}/pesan.json`)).status, 404);
   });
   test("sesi berakhir setelah 12 jam dan berkas rahasia tidak tersaji", async () => {
     for (const u of ["/kunci", "/riwayat/", "/assets/unggahan/..%2f..%2f..%2fkunci"]) assert.equal((await fetch(base + u)).status, 404);

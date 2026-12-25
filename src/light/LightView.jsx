@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { FaBriefcase, FaGithub, FaGraduationCap, FaInstagram, FaLink, FaLinkedin, FaTrophy, FaWhatsapp } from "react-icons/fa";
 import { HiArrowUp, HiMenuAlt3, HiX } from "react-icons/hi";
+import { MusicButton } from "../music/Music";
 import { useContent } from "../content/ContentProvider";
 import ContactForm from "../shared/ContactForm";
 import CvMenu from "../shared/CvMenu";
 import { glide } from "../shared/glide";
 import { kitOf } from "../shared/kits";
 import { bits } from "../shared/text";
+import { useMenu } from "../shared/useMenu";
 import { inOrder, KINDS, period } from "../shared/timeline";
 import { useTilt, useTypewriter } from "./hooks";
 import Projects from "./Projects";
@@ -22,7 +24,7 @@ function Socials({ links }) {
 }
 
 function Header({ onOpen3d }) {
-  const { profile, timeline } = useContent(), menu = MENU.filter(([id]) => id !== "r-riwayat" || timeline?.length), [active, setActive] = useState(MENU[0][0]), [open, setOpen] = useState(false), line = useRef(null);
+  const { profile, timeline } = useContent(), menu = MENU.filter(([id]) => id !== "r-riwayat" || timeline?.length), [active, setActive] = useState(MENU[0][0]), [open, setOpen, top] = useMenu(), line = useRef(null);
   useEffect(() => {
     let raf = 0;
     const update = () => {
@@ -39,13 +41,14 @@ function Header({ onOpen3d }) {
     return () => { cancelAnimationFrame(raf); removeEventListener("scroll", plan); removeEventListener("resize", plan); };
   }, []);
   return (
-    <header className={open ? "open" : ""}>
+    <header ref={top} className={open ? "open" : ""}>
       <i className="line" ref={line} aria-hidden="true" />
       <div className="wrap">
         <a className="name" href="#r-beranda">{profile.name.split(" ").slice(0, 2).join(" ")}</a>
-        <nav aria-label="Bagian halaman" onClick={() => setOpen(false)}>{menu.map(([id, name]) => <a key={id} href={`#${id}`} aria-current={active === id ? "true" : undefined}>{name}</a>)}</nav>
-        {onOpen3d && <button type="button" className="to-3d" onClick={onOpen3d}>Tampilan 3D</button>}
-        <button type="button" className="menu" aria-expanded={open} aria-label={open ? "Tutup menu" : "Buka menu"} onClick={() => setOpen((v) => !v)}>{open ? <HiX /> : <HiMenuAlt3 />}</button>
+        <nav aria-label="Bagian Halaman" onClick={() => setOpen(false)}>{menu.map(([id, name]) => <a key={id} href={`#${id}`} aria-current={active === id ? "true" : undefined}>{name}</a>)}</nav>
+        <MusicButton />
+        {onOpen3d && <button type="button" className="to-3d" onClick={onOpen3d}><span>Tampilan </span>3D</button>}
+        <button type="button" className="menu" aria-expanded={open} aria-label={open ? "Tutup Menu" : "Buka Menu"} onClick={() => setOpen((v) => !v)}>{open ? <HiX /> : <HiMenuAlt3 />}</button>
       </div>
     </header>
   );
@@ -63,10 +66,10 @@ function Hero() {
     <section id="r-beranda" className="top" ref={ref}>
       <div className="wrap">
         <div className="top-copy">
-          <Reveal as="h1" delay={80}>Hi, saya {me.name}</Reveal>
+          <Reveal as="h1" delay={80}>Hi, Saya {me.name}</Reveal>
           <Reveal as="p" delay={160} className="typed"><span className="sr">{me.roles.join(", ")}</span><span aria-hidden="true">{typed}<i /></span></Reveal>
           <Reveal as="p" delay={240} className="intro">{hero.intro}</Reveal>
-          <Reveal delay={320} className="row"><a href="#r-project" className="brick">Lihat project</a><a href="#r-kontak" className="ghost">Hubungi saya</a><CvMenu files={me.cv} /></Reveal>
+          <Reveal delay={320} className="row"><a href="#r-project" className="brick">Lihat Project</a><a href="#r-kontak" className="ghost">Hubungi Saya</a><CvMenu files={me.cv} /></Reveal>
           <Reveal delay={400} className="row round"><Socials links={links} /></Reveal>
         </div>
         <Reveal delay={200} className="top-art">
@@ -83,7 +86,7 @@ function Skill({ skill, n }) {
   const ref = useTilt(7);
   return (
     <article ref={ref} className="skill" style={{ "--c": TRAYS[n % TRAYS.length] }}>
-      <div className="skill-box"><img src={`assets/ringan/keahlian-${kitOf(skill.title)}.webp`} alt="" loading="lazy" /></div>
+      <div className="skill-box"><img src={`assets/ringan/keahlian-${kitOf(skill)}.webp`} alt="" loading="lazy" /></div>
       <h3>{skill.title}</h3>
       <p>{skill.description}</p>
       <ul className="chips">{skill.tools.map((t, i) => <li key={t} style={{ "--i": i }}>{t}</li>)}</ul>
@@ -109,9 +112,9 @@ function Timeline() {
   const { timeline, sections: { timeline: t } } = useContent();
   if (!timeline?.length) return null;
   return (
-    <section id="r-riwayat" className="life">
+    <section id="r-riwayat" className="life sunlit">
       <div className="wrap">
-        <Reveal as="h2">{t?.title ?? "Riwayat hidup"}</Reveal>
+        <Reveal as="h2">{t?.title ?? "Riwayat Hidup"}</Reveal>
         {t?.subtitle && <Reveal as="p" className="sub">{t.subtitle}</Reveal>}
         <ol className="life-line">
           {inOrder(timeline).map((e) => {
@@ -132,7 +135,7 @@ function Timeline() {
 function About() {
   const { profile: me, projects, sections: { about }, links } = useContent();
   return (
-    <section id="r-tentang" className="me">
+    <section id="r-tentang" className="me sunlit">
       <div className="wrap">
         <Reveal className="photo"><i className="vinyl" aria-hidden="true"><i /></i><img src={me.photo} alt={me.name} loading="lazy" /></Reveal>
         <div>
@@ -152,7 +155,7 @@ function About() {
 function Contact() {
   const { sections: { contact: t }, links } = useContent();
   return (
-    <section id="r-kontak" className="reach">
+    <section id="r-kontak" className="reach sunlit">
       <div className="wrap">
         <Reveal as="h2">{t.title}</Reveal>
         <Reveal as="p" className="sub">{t.subtitle}</Reveal>
@@ -182,7 +185,7 @@ export default function LightView({ focus, onOpen3d }) {
       <a className="skip" href="#r-project">Langsung ke project</a>
       <Header onOpen3d={onOpen3d} />
       <main><Hero /><Skills /><Timeline /><Projects focus={focus} /><About /><Contact /></main>
-      <footer><div className="wrap"><p>© {new Date().getFullYear()} {profile.name}</p><a href="#r-beranda" className="up"><HiArrowUp /> Kembali ke atas</a></div></footer>
+      <footer><div className="wrap"><p>© {new Date().getFullYear()} {profile.name}</p><a href="#r-beranda" className="up"><HiArrowUp /> Kembali ke Atas</a></div></footer>
     </div>
   );
 }

@@ -34,7 +34,9 @@ export async function startCity({ root, site, places, onStatus, onJump, onWrite,
   };
   let count = 0;
   const kinds = sections.map((s) => ({ id: s.id, kind: s.dataset.kind, n: s.dataset.kind === "project" ? count++ : undefined, cards: +s.dataset.cards, deal: s.querySelector(".deal"), el: s }));
-  const stops = () => kinds.map(({ el, deal, ...k }) => ({ ...k, top: el.offsetTop, height: el.offsetHeight, room: room(el) }));
+  /** Kartu di ponsel berhenti tepat di atas kendali bawah, setinggi apa pun kendali itu: area gestur ponsel membuatnya lebih tinggi. */
+  const settle = () => { if (isTall()) root.style.setProperty("--floor", `${Math.max(0, copies[0].offsetHeight - innerHeight) + bar.offsetHeight + 12}px`); };
+  const stops = () => (settle(), kinds).map(({ el, deal, ...k }) => ({ ...k, top: el.offsetTop, height: el.offsetHeight, room: room(el) }));
 
   /* ---- berpindah: tombol, papan ketik, klik sisi layar, titik, dan daftar lompat memakai jalan yang sama ---- */
   let seen = [0, 0], ride = 0, aim = -1, aimCard = 0, card = 0;
@@ -130,7 +132,7 @@ export async function startCity({ root, site, places, onStatus, onJump, onWrite,
   world.warm();
 
   /* ---- menunjuk, mengeklik, dan memutar miniatur ---- */
-  const busy = () => html.classList.contains("flat") || !!document.querySelector("dialog[open]"), OWN = "a, button, input, textarea, label, dialog, header, .bar, .paint, .cv";
+  const busy = () => html.classList.contains("flat") || !!document.querySelector("dialog[open]"), OWN = "a, button, input, textarea, label, dialog, header, .bar, .paint, .cv, .tune, .tune-veil";
   const name = (id) => { const p = site.projects.find((x) => x.id === id); return p ? brief(p.title) : { rumah: "Tentang", pos: "Kontak" }[id]; };
   /** Bagian yang boleh ditunjuk: panggung dan teks, kecuali tombol dan tautan. Di ponsel hanya panggungnya. */
   const free = (e) => !e.target.closest?.(OWN) && !(isTall() && e.target.closest?.(".sheet")), side = (x) => (x < innerWidth * 0.42 ? -1 : x > innerWidth * 0.58 ? 1 : 0);
@@ -191,7 +193,7 @@ export async function startCity({ root, site, places, onStatus, onJump, onWrite,
 
   let pressed = 0;
   addEventListener("keydown", (e) => {
-    if (busy() || e.altKey || e.target.closest?.("input, textarea, select, [contenteditable]")) return;
+    if (busy() || e.altKey || e.target.closest?.("input, textarea, select, [contenteditable], .tune-panel")) return;
     if (e.key === "/" || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) { e.preventDefault(); return onJump(); }
     if (e.ctrlKey || e.metaKey || e.shiftKey) return;
     const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key], to = { Home: "beranda", End: "kontak", 1: "keahlian", 2: "riwayat", 3: "project", 4: "tentang", 5: "kontak" }[e.key];

@@ -67,6 +67,11 @@ jobs:
           curl -fsS $B/content/site.json | jq -e '.profile.availability == "Uji CI"'
           P=$(curl -fsS -H "$H" -H "Cookie: $C" --data-binary @public/assets/daffa.jpg "$B/api/berkas?nama=foto.jpg" | jq -r .path)
           curl -fsS -o /dev/null "$B/$P"
+          # Pesan pengunjung: boleh dikirim tanpa masuk, tetapi tidak bisa dibaca
+          curl -fsS -H "$H" -d '{"nama":"CI","email":"ci@example.com","pesan":"Uji"}' $B/api/pesan | jq -e .terkirim
+          test "$(curl -s -o /dev/null -w '%{http_code}' $B/api/pesan)" = 401
+          curl -s $B/pesan.json | grep -q ci@example.com && exit 1
+          curl -fsS -H "Cookie: $C" $B/api/pesan | jq -e '.[0].nama == "CI"'
           # Situs harus tetap tayang tanpa container cms
           docker rm -f cms
           curl -fsS $B/content/site.json | jq -e '.profile.availability == "Uji CI"'

@@ -20,6 +20,10 @@ export const api = {
   publish: (rev, content) => call("PUT", "konten", { rev, content }),
   history: () => call("GET", "riwayat"),
   version: (id) => call("GET", `versi?id=${id}`),
+  letters: () => call("GET", "pesan"),
+  mark: (id, dibaca) => call("PUT", "pesan", { id, dibaca }),
+  discard: (id) => call("DELETE", `pesan?id=${id}`),
+  songs: (link) => call("GET", `lagu?url=${encodeURIComponent(link)}`),
   upload: (blob, name, kind) => call("POST", `berkas?jenis=${kind}&nama=${encodeURIComponent(name)}`, blob),
 };
 /** Alamat berkas di konten dihitung dari halaman utama, sedangkan admin berada satu folder di dalamnya. */

@@ -15,6 +15,8 @@ const CARDS = matchMedia("(max-width: 860px), (max-aspect-ratio: 105/100), (max-
 export const isTall = () => CARDS.matches;
 /** Bagian gulir tempat kartu-kartu di layar tegak dibagikan. */
 export const DEAL = [0.07, 0.93];
+/** Putaran piringan beserta miniaturnya, searah jarum jam: satu putaran sekitar 30 detik. */
+const TURN = -0.21;
 const FOV = 27, YAW = 0.7, CITY = 0.2, CITY_TALL = 0.34; // makin lurus, makin besar benda di layar tegak
 
 export async function createWorld(canvas, site, shots, stops, onTick, late) {
@@ -38,7 +40,7 @@ export async function createWorld(canvas, site, shots, stops, onTick, late) {
   const post = createPost(renderer, { samples: small ? 2 : 4 });
 
   /* ---- keadaan ---- */
-  const state = { s: 0, goal: 0, t: 0, dt: 0, intro: 0, now: 0, px: 0, py: 0, mx: 0, my: 0, open: false, own: null, cur: 0, grow: 0, build: 1, lift: -1, spin: 0, spinTo: 0, press: 0, vPress: 0, peek: -1, pick: N - 1, ride: 0, step: -1, paints: new Map() }, lifts = site.skills.map(() => 0), hops = rail ? rail.spots.map(() => 0) : [];
+  const state = { s: 0, goal: 0, t: 0, dt: 0, intro: 0, now: 0, px: 0, py: 0, mx: 0, my: 0, open: false, own: null, cur: 0, grow: 0, build: 1, lift: -1, spin: 0, spinTo: 0, orbit: 0, whole: 0, press: 0, vPress: 0, peek: -1, pick: N - 1, ride: 0, step: -1, paints: new Map() }, lifts = site.skills.map(() => 0), hops = rail ? rail.spots.map(() => 0) : [];
   let W = 1, H = 1, tall = false, ratio = 1, plan = [];
   const cityY = T + 1.9, [cw, cd] = town.size;
 
@@ -182,14 +184,15 @@ export async function createWorld(canvas, site, shots, stops, onTick, late) {
     /* pemutar: satu piringan untuk tiap project, di tengah layar */
     const j = clamp(i < FIRST ? FIRST : i, FIRST, ABOUT), g0 = phase(FIRST, s).in, off = end.in, deckIn = ease(part(g0, 0.34, 0.62)) * (1 - ease(part(off, 0.3, 0.52))), k0 = i >= FIRST && i < ABOUT ? f : 0;
     const mid = k0 > 0.46, cur = i < FIRST ? FIRST : mid ? i + 1 : Math.min(i, ABOUT), ph = phase(cur, s), lot = lots[cur - FIRST];
-    if (state.cur !== cur) { state.cur = cur; state.own = null; state.open = false; state.spinTo = 0; }
+    if (state.cur !== cur) { state.cur = cur; state.own = null; state.open = false; state.spinTo = 0; state.orbit = 0; } // tiap project mulai dari sisi depannya
+    if (deckIn > 0) { state.orbit += TURN * dt; state.whole += TURN * dt; }
     /* diklik: bangunan menyusul ke keadaan yang diminta berapa pun posisi gulirnya, lalu kembali mengikuti gulir setelah keduanya sama */
     const auto = built(ph.pin); if (state.own !== null) { const goal = state.open ? 0 : 1; state.own += clamp(goal - state.own, -dt / 1.1, dt / 1.1); if (state.own === goal && Math.abs(auto - goal) < 0.01) state.own = null; }
-    const grow = Math.min(part(ph.in, 0.6, 1), 1 - part(ph.out, 0, 0.4)), build = state.own ?? auto, theta = YAW + [0, 0.1, -0.1][cur % 3] + sway * 1.6 + state.px * 0.09 + state.spin + (1 - ease(part(ph.in, 0.55, 1))) * -1.5 + ease(part(ph.out, 0, 0.45)) * 1.1;
+    const grow = Math.min(part(ph.in, 0.6, 1), 1 - part(ph.out, 0, 0.4)), build = state.own ?? auto, theta = YAW + state.orbit + [0, 0.1, -0.1][cur % 3] + sway * 1.6 + state.px * 0.09 + state.spin + (1 - ease(part(ph.in, 0.55, 1))) * -1.5 + ease(part(ph.out, 0, 0.45)) * 1.1;
     if (!hero && !final) lots.forEach((l) => { if (l !== lot || g0 <= 0.6) hideLot(l); });
     if (!hero && !final && g0 > 0.6) { base(0, 0, 0, theta, 1 + state.press * 0.5, 1 - state.press); setLot(lot, grow, build); }
     state.grow = hero || final || g0 <= 0.6 ? 0 : grow; state.build = build; deck.color(state.paints.get(cur) ?? colors[cur - FIRST] ?? HOUSE);
-    deck.update(dt, { size: hero ? 0 : deckIn, a: j - FIRST, b: Math.min(j - FIRST + 1, ABOUT - FIRST), flip: part(k0, 0.3, 0.68), drop: part(g0, 0.46, 0.74), needle: Math.min(part(ph.pin, 0.72, 0.86), 1 - part(ph.out, 0, 0.12)) * part(build, 0.9, 1), turn: theta });
+    deck.update(dt, { size: hero ? 0 : deckIn, a: j - FIRST, b: Math.min(j - FIRST + 1, ABOUT - FIRST), flip: part(k0, 0.3, 0.68), drop: part(g0, 0.46, 0.74), needle: Math.min(part(cur === FIRST ? g0 : ph.in, 0.76, 1), 1 - part(ph.out, 0, 0.14)), turn: theta - state.orbit + state.whole });
 
     /* mobil */
     const grid = hero || final, L = cols * STEP, wake = hero ? part(state.intro, 0.92, 1) * (1 - part(leave, 0, 0.1)) : part(join, 0.94, 1);

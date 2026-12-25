@@ -4,6 +4,8 @@ import { mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promise
 import path from "node:path";
 
 const KEEP = 40, ID = /^\d{13}$/;
+/** Kotak masuk dibatasi supaya kiriman iseng tidak memenuhi server. */
+const MAIL = 500;
 /** Jenis berkas dikenali dari isinya, bukan dari nama atau pengakuan pengirim. */
 const KINDS = [
   ["webp", (b) => b.toString("latin1", 0, 4) === "RIFF" && b.toString("latin1", 8, 12) === "WEBP"],
@@ -17,11 +19,12 @@ const KINDS = [
  *   publik/content/site.json      isi situs yang sedang tayang
  *   publik/assets/unggahan/       gambar dan PDF yang diunggah
  *   riwayat/<waktu>.json          versi-versi sebelumnya
+ *   pesan.json                    pesan dari formulir kontak
  *   kunci                         kunci penanda sesi
  * Hanya folder publik/ yang boleh dibaca pengunjung.
  */
 export function createStore(dir, seedFile) {
-  const live = path.join(dir, "publik/content/site.json"), uploads = path.join(dir, "publik/assets/unggahan"), past = path.join(dir, "riwayat");
+  const live = path.join(dir, "publik/content/site.json"), uploads = path.join(dir, "publik/assets/unggahan"), past = path.join(dir, "riwayat"), mail = path.join(dir, "pesan.json");
   const revOf = (raw) => createHash("sha256").update(raw).digest("hex").slice(0, 16);
   /** Ditulis ke berkas sementara dulu, supaya pengunjung tidak pernah menerima isi setengah jadi. */
   async function put(file, data, mode = 0o644) {
@@ -38,8 +41,22 @@ export function createStore(dir, seedFile) {
   let queue = Promise.resolve();
   const inTurn = (job) => (queue = queue.then(job, job));
 
+  const letters = async () => (existsSync(mail) ? JSON.parse(await readFile(mail, "utf8")) : []);
+  const saveLetters = (list) => put(mail, JSON.stringify(list), 0o600);
+
   return {
     uploads, live,
+    /** Pesan pengunjung, yang terbaru di depan. */
+    mail: () => inTurn(letters),
+    /** Bila kotak penuh, pesan tertua yang sudah dibaca diganti. Mengembalikan false bila semuanya belum dibaca. */
+    receive: (letter) => inTurn(async () => {
+      const list = await letters();
+      if (list.length >= MAIL) { const n = list.findLastIndex((x) => x.dibaca); if (n < 0) return false; list.splice(n, 1); }
+      await saveLetters([{ id: randomBytes(9).toString("base64url"), waktu: Date.now(), dibaca: false, ...letter }, ...list]);
+      return true;
+    }),
+    mark: (id, read) => inTurn(async () => { const list = await letters(), x = list.find((m) => m.id === id); if (x) { x.dibaca = read; await saveLetters(list); } return list; }),
+    discard: (id) => inTurn(async () => { const list = (await letters()).filter((m) => m.id !== id); await saveLetters(list); return list; }),
     async read() {
       const raw = await readFile(existsSync(live) ? live : seedFile, "utf8");
       return { rev: revOf(raw), content: JSON.parse(raw) };

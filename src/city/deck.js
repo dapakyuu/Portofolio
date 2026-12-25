@@ -5,8 +5,12 @@ import { HOUSE } from "../shared/colors.js";
 const TAU = Math.PI * 2;
 const canvas = (S, draw) => { const c = Object.assign(document.createElement("canvas"), { width: S, height: S }); draw(c.getContext("2d")); const t = new THREE.CanvasTexture(c); t.anisotropy = 8; return t; };
 const flow = () => canvas(512, (q) => { const S = 512, im = q.createImageData(S, S); for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const a = Math.atan2(S / 2 - y, x - S / 2), i = (y * S + x) * 4; im.data[i] = (-Math.sin(a) * 0.5 + 0.5) * 255; im.data[i + 1] = (Math.cos(a) * 0.5 + 0.5) * 255; im.data[i + 2] = 255; im.data[i + 3] = 255; } q.putImageData(im, 0, 0); });
-const rings = () => canvas(1024, (q) => { q.fillStyle = "#999"; q.fillRect(0, 0, 1024, 1024); for (let r = 176; r < 506; r += 2.2) { const gap = [250, 318, 386, 450].some((g) => Math.abs(g - r) < 3); q.strokeStyle = gap ? "#f2f2f2" : `hsl(0 0% ${46 + ((r * 7.3) % 1) * 26}%)`; q.lineWidth = gap ? 3 : 1.4; q.beginPath(); q.arc(512, 512, r, 0, TAU); q.stroke(); } });
+const rings = () => canvas(1024, (q) => { q.fillStyle = "#999"; q.fillRect(0, 0, 1024, 1024); for (let r = 176; r < 506; r += 2.2) { const gap = [250, 318, 386, 450].some((g) => Math.abs(g - r) < 3); q.strokeStyle = gap ? "#f2f2f2" : `hsl(0 0% ${46 + ((r * 7.3) % 1) * 26}%)`; q.lineWidth = gap ? 3 : 1.4; q.beginPath(); q.arc(512, 512, r, 0, TAU); q.stroke(); }
+  // kilap yang tidak rata di sekeliling piringan, supaya putarannya terlihat
+  const sheen = q.createConicGradient(0.4, 512, 512); for (const [at, a] of [[0, 0], [0.06, 0.5], [0.13, 0], [0.38, 0], [0.46, 0.34], [0.55, 0], [0.74, 0], [0.8, 0.42], [0.88, 0], [1, 0]]) sheen.addColorStop(at, `rgb(20 20 20 / ${a})`); q.fillStyle = sheen; q.fillRect(0, 0, 1024, 1024); });
 export const DECK = { r: 10.5, vinyl: 9.4, top: -0.58 };
+/** Jarum menapak di alur terluar: sudut kapling yang berputar mencapai jari-jari 8,5, jadi keduanya tidak pernah bertemu. */
+const GROOVE = 8.95, TIP = [-1.52, -0.64, 9.2];
 
 export function createDeck(atlas, covers, T) {
   const root = new THREE.Group(), std = (o) => new THREE.MeshStandardMaterial(o), body = std({ color: HOUSE, roughness: 0.34 }), steel = std({ color: "#d6d9db", metalness: 1, roughness: 0.24 }), dark = std({ color: "#1f2124", roughness: 0.55 }), hot = std({ color: "#ef6a3d", roughness: 0.38 }), oak = std({ color: "#a86a3a", roughness: 0.55 });
@@ -36,10 +40,17 @@ export function createDeck(atlas, covers, T) {
   const arm = new THREE.Group(); arm.position.set(pod[0], T + 3.5, pod[2]); arm.rotation.order = "YXZ"; root.add(arm);
   mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0, 0, -1.3], [0, 0, 1], [0.05, 0, 4], [-0.35, -0.02, 6.6], [-1.15, -0.1, 8.4]].map((p) => new THREE.Vector3(...p))), 60, 0.13, 12), steel, [0, 0, 0], arm); mesh(new THREE.CylinderGeometry(0.55, 0.55, 1.1, 36), steel, [0, 0, -1.7], arm, [Math.PI / 2, 0, 0]);
   mesh(new THREE.BoxGeometry(0.62, 0.2, 1.3), dark, [-1.36, -0.16, 8.85], arm, [0, -0.42, 0]); mesh(new THREE.BoxGeometry(0.42, 0.34, 0.55), hot, [-1.52, -0.36, 9.2], arm, [0, -0.42, 0]);
+  mesh(new THREE.CylinderGeometry(0.09, 0.025, 0.12, 12), steel, [TIP[0], TIP[1] + 0.06, TIP[2]], arm);
+  /* sudut lengan saat jarum menyentuh piringan, dihitung dari letak porosnya */
+  const reach = Math.hypot(TIP[0], TIP[2]), far = Math.hypot(pod[0], pod[2]), PLAY = Math.atan2(-pod[0], -pod[2]) + Math.acos((far * far + reach * reach - GROOVE * GROOVE) / (2 * far * reach)) - Math.atan2(TIP[0], TIP[2]);
+  const DOWN = Math.asin((T + 3.5 + TIP[1] - (DECK.top - 0.1 + 0.086)) / TIP[2]);
   const want = new THREE.Color(HOUSE), ease = (k) => k * k * (3 - 2 * k), top = [null, null];
   const set = (k, n) => { if (top[k] !== n && labels[n]) { top[k] = n; sides[k].geometry = labels[n]; } };
+  const tipAt = new THREE.Vector3(); let lap = 0;
   return {
     root, disc, arm,
+    /** Untuk pemeriksaan: jarak ujung jarum ke permukaan piringan, dan jari-jari tempatnya menapak. */
+    contact() { root.updateMatrixWorld(true); arm.localToWorld(tipAt.set(...TIP)); return { gap: +(tipAt.y - disc.position.y - 0.086).toFixed(3), r: +Math.hypot(tipAt.x, tipAt.z).toFixed(3) }; },
     /** Warna badan pemutar; berganti perlahan, atau langsung bila now = true. */
     color(hex, now) { want.set(hex); if (now) body.color.copy(want); },
     get paint() { return body.color; },
@@ -47,8 +58,10 @@ export function createDeck(atlas, covers, T) {
     update(dt, { size, a, b, flip, drop, needle, turn }) {
       root.visible = size > 0.002; if (!root.visible) return; root.scale.setScalar(Math.max(0.001, size)); root.position.y = T * (1 - size);
       body.color.lerp(want, 1 - Math.exp(-dt * 6)); set(0, a); set(1, b); const q = ease(flip);
-      disc.visible = drop > 0.002; disc.position.y = DECK.top - 0.1 + Math.sin(q * Math.PI) * 9.7 + (1 - ease(drop)) * 5; disc.scale.setScalar(0.25 + 0.75 * ease(Math.min(1, drop * 1.6))); disc.rotation.set(q * Math.PI, turn * (1 - q), 0); plate.rotation.y = turn;
-      const n = ease(needle); arm.rotation.y = 0.2 * (1 - ease(Math.min(1, needle * 1.5))) + 0.012; arm.rotation.x = -0.1 + (0.108 + 0.02) * ease(Math.max(0, needle * 2.4 - 1.4)) * n;
+      disc.visible = drop > 0.002; disc.position.y = DECK.top - 0.1 + Math.sin(q * Math.PI) * 9.7 + (1 - ease(drop)) * 5; disc.scale.setScalar(0.25 + 0.75 * ease(Math.min(1, drop * 1.6))); if (q <= 0 || q >= 1) lap = TAU * Math.round(turn / TAU); const a0 = turn - lap; // putaran penuh hanya dibuang saat rebah, supaya tidak meloncat di tengah balikan
+      disc.rotation.set(q * Math.PI, a0 * (1 - 2 * q), 0); plate.rotation.y = a0;
+      const swing = ease(Math.min(1, needle * 1.6)), dip = ease(Math.max(0, needle * 2.4 - 1.4)); // mengayun masuk dulu, lalu turun
+      arm.rotation.y = PLAY + 0.27 * (1 - swing); arm.rotation.x = DOWN - 0.1 * (1 - dip);
     },
   };
 }

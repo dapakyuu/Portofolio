@@ -26,16 +26,49 @@ sesi lama langsung berakhir.
 1. Ubah isian. Drafnya tersimpan di browser, jadi aman bila halaman tertutup.
 2. Klik **Terbitkan**. Situs langsung berubah, tanpa push dan tanpa build.
 
-Gambar dikecilkan dan diubah ke WebP otomatis. Versi sebelumnya tersimpan di **Versi lama** (40 versi
+Kartu isian bisa diciutkan satu per satu atau sekaligus. Kartu yang isiannya salah selalu terbuka.
+
+Gambar dikecilkan dan diubah ke WebP otomatis. Versi sebelumnya tersimpan di **Versi Lama** (40 versi
 terakhir) dan bisa dimuat kembali.
 
 Miniatur project baru dibuat otomatis dari kategori dan teknologinya; bentuk, hiasan, dan warnanya bisa
 dipilih sendiri di samping formulir.
 
-**Riwayat hidup** berisi pendidikan, pekerjaan, dan pencapaian. Urutannya mengikuti tanggal mulai, jadi
+**Model keahlian.** Benda di dalam kotak keahlian ditebak dari namanya, atau dipilih sendiri di "Model di Situs".
+
+**Riwayat Hidup** berisi pendidikan, pekerjaan, dan pencapaian. Urutannya mengikuti tanggal mulai, jadi
 boleh diisi dari mana saja. Bulan boleh dikosongkan; tanpa bulan, kejadian dianggap terjadi di awal
 tahun. Tanggal selesai yang kosong ditulis "sekarang". Selama daftarnya kosong, bagian ini tidak tampil
 di situs. Paling banyak 24 kejadian.
+
+## Pesan pengunjung
+
+Formulir kontak mengirim ke dua tempat sekaligus: email (lewat EmailJS) dan halaman **Pesan**. Pengiriman
+dianggap berhasil bila salah satunya sampai.
+
+- Alamat email tujuan diatur di https://dashboard.emailjs.com, di kolom "To Email" pada template
+  `template_j0lt5sd`.
+- Pesan disimpan di `pesan.json` di tempat yang sama dengan isi situs, tidak bisa dibuka publik, dan tidak
+  ikut Versi Lama. Paling banyak 500; setelah penuh, pesan tertua yang sudah dibaca diganti.
+- Tiap pengunjung dibatasi 5 pesan per jam.
+
+## Musik
+
+Tempel tautan di halaman **Musik**, lalu **Impor Lagu**. Judul dan artisnya terisi otomatis dan bisa diubah.
+
+| Tautan | Hasil |
+|---|---|
+| Lagu YouTube atau YouTube Music | satu lagu |
+| Playlist YouTube atau YouTube Music | sampai 100 lagu |
+| Lagu, album, atau playlist Spotify | sampai sekitar 50 lagu |
+
+Playlist harus bisa dilihat publik. Lagu Spotify hanya terdengar sebagai cuplikan sekitar 30 detik bagi
+pengunjung yang belum masuk ke Spotify. Pemutar tidak tampil selama daftarnya kosong, dan YouTube atau Spotify
+baru dihubungi setelah pengunjung menekan putar.
+
+Volume awalnya 25% (`QUIET` di `src/music/Music.jsx`) dan pilihan pengunjung diingat di browsernya. Ini hanya
+berlaku untuk YouTube: pemutar Spotify tidak menyediakan pengatur volume, dan di iPhone atau iPad volume hanya
+bisa diatur lewat tombol perangkat.
 
 ## Isi lokal dan isi yang tayang terpisah
 
