@@ -46,17 +46,21 @@ export function createDeck(atlas, covers, T) {
   const DOWN = Math.asin((T + 3.5 + TIP[1] - (DECK.top - 0.1 + 0.086)) / TIP[2]);
   const want = new THREE.Color(HOUSE), ease = (k) => k * k * (3 - 2 * k), top = [null, null];
   const set = (k, n) => { if (top[k] !== n && labels[n]) { top[k] = n; sides[k].geometry = labels[n]; } };
-  const tipAt = new THREE.Vector3(); let lap = 0;
+  const tipAt = new THREE.Vector3(); let lap = 0, glow = 0;
+  hot.emissive.set("#ff7a3c");
   return {
     root, disc, arm,
+    /** Kotak untuk mengeklik lengan (di ruang arm) dan dudukannya (di ruang root): [x0, y0, z0, x1, y1, z1]. */
+    grips: [[-2.1, -0.8, -2.4, 0.8, 0.7, 9.9], [pod[0] - 2, T + 0.5, pod[2] - 2, pod[0] + 2, T + 4, pod[2] + 2]],
     /** Untuk pemeriksaan: jarak ujung jarum ke permukaan piringan, dan jari-jari tempatnya menapak. */
     contact() { root.updateMatrixWorld(true); arm.localToWorld(tipAt.set(...TIP)); return { gap: +(tipAt.y - disc.position.y - 0.086).toFixed(3), r: +Math.hypot(tipAt.x, tipAt.z).toFixed(3) }; },
     /** Warna badan pemutar; berganti perlahan, atau langsung bila now = true. */
     color(hex, now) { want.set(hex); if (now) body.color.copy(want); },
     get paint() { return body.color; },
     /** size 0..1 = pemutar membesar; flip 0..1 = piringan dibalik dari label a ke b; drop = piringan turun pertama kali; needle 0..1; turn = putaran. */
-    update(dt, { size, a, b, flip, drop, needle, turn }) {
+    update(dt, { size, a, b, flip, drop, needle, turn, lit = false }) {
       root.visible = size > 0.002; if (!root.visible) return; root.scale.setScalar(Math.max(0.001, size)); root.position.y = T * (1 - size);
+      hot.emissiveIntensity = glow += ((lit ? 0.75 : 0) - glow) * (1 - Math.exp(-dt * 12));
       body.color.lerp(want, 1 - Math.exp(-dt * 6)); set(0, a); set(1, b); const q = ease(flip);
       disc.visible = drop > 0.002; disc.position.y = DECK.top - 0.1 + Math.sin(q * Math.PI) * 9.7 + (1 - ease(drop)) * 5; disc.scale.setScalar(0.25 + 0.75 * ease(Math.min(1, drop * 1.6))); if (q <= 0 || q >= 1) lap = TAU * Math.round(turn / TAU); const a0 = turn - lap; // putaran penuh hanya dibuang saat rebah, supaya tidak meloncat di tengah balikan
       disc.rotation.set(q * Math.PI, a0 * (1 - 2 * q), 0); plate.rotation.y = a0;

@@ -1,5 +1,6 @@
 import { kitOf } from "../shared/kits.js";
 import { C, LEFT, FACE, poly, roundRect } from "./kit.js";
+import { fillings } from "./skills.js";
 
 const G = 0.1;
 
@@ -64,34 +65,7 @@ export function trays(L, A, { skills }) {
   const mark = (k) => { while (own.length < L.parts.length) own.push(k); };
   spots.forEach(([x, z], k) => { L.part({ drop: 3 + k, turn: 0.3, plan: false }, (g) => g.at(x, -0.5, z, 0, (q) => { q.slab(0, 0, 0, 5.5, 0.24, 5.2, 0.3, hue[k % 6]); q.box(0, 0.1, 2.5, 5.4, 0.9, 0.2, hue[k % 6]).box(0, 0.1, -2.5, 5.4, 0.9, 0.2, hue[k % 6]).box(-2.65, 0.1, 0, 0.2, 0.9, 5, hue[k % 6]).box(2.65, 0.1, 0, 0.2, 0.9, 5, hue[k % 6]).box(0, 0.22, 0, 5.1, 0.06, 4.8, C.white); q.pic(0, 0.55, 2.606, 4.6, 0.72, A.sign(skills[k]?.title ?? "", hue[k % 6], "#27303d", 6.4, { size: 0.74 })); })); mark(k); });
   const inside = (k, x, y, z) => [spots[k][0] + x, -0.2 + y, spots[k][1] + z];
-  const FILL = {
-    // web: jendela peramban
-    web(K) {
-      [[-1, 0, C.blue, 0.2], [1.1, -0.5, C.white, -0.25], [0.2, 0.9, C.coral, 0.1]].forEach(([x, z, c, r], n) => L.part({ at: inside(K, x, 0, z), drop: 5 + n, turn: 1.4, plan: false }, (g) => g.at(0, 0, 0, FACE + r, (q) => { q.panel(0, 0, 0, 2.4, 1.75, 0.26, 0.14, c, { b: 0.05 }).panel(0, 0.1, 0.12, 2.2, 1.2, 0.08, 0.06, C.cream); for (let d = 0; d < 3; d++) q.ball(-0.95 + d * 0.2, 1.52, 0.14, 0.06, [C.red, C.yellow, C.lime][d], { seg: 8 }); q.box(-0.5, 0.3, 0.17, 0.8, 0.8, 0.05, [C.sky, C.yellow, C.teal][n], { b: 0.02 }); for (let d = 0; d < 3; d++) q.box(0.55, 0.92 - d * 0.28, 0.17, [0.8, 0.8, 0.5][d], 0.13, 0.05, C.slate, { b: 0.02 }); })));
-      L.part({ at: inside(K, -1.6, 0, 1.6), drop: 6, plan: false }, (g) => { for (let k = 0; k < 3; k++) g.box(k * 0.75, 0, (k % 2) * 0.2, 0.66, 0.34, 0.42, [C.red, C.yellow, C.blue][k], { b: 0.05 }).cyl(k * 0.75 - 0.16, 0.33, (k % 2) * 0.2, 0.11, 0.08, [C.red, C.yellow, C.blue][k], { seg: 14 }).cyl(k * 0.75 + 0.16, 0.33, (k % 2) * 0.2, 0.11, 0.08, [C.red, C.yellow, C.blue][k], { seg: 14 }); });
-    },
-    // ML: jaringan saraf dari bola dan batang
-    ai(K) {
-      const cols = [[-1.5, 3], [-0.1, 4], [1.4, 2]], node = (c, r) => [cols[c][0], 0.55 + (r + (4 - cols[c][1]) / 2) * 0.72, 0];
-      L.part({ at: inside(K, 0, 0, -0.1), drop: 6, turn: 0.8, plan: false }, (g) => g.at(0, 0, 0, FACE, (q) => { for (let c = 0; c < 2; c++) for (let a = 0; a < cols[c][1]; a++) for (let b = 0; b < cols[c + 1][1]; b++) { const p = node(c, a), s = node(c + 1, b), dx = s[0] - p[0], dy = s[1] - p[1], len = Math.hypot(dx, dy); q.cyl(p[0], p[1], 0, 0.035, len, C.oak, { rz: Math.atan2(-dx, dy), seg: 6, b: 0.005 }); } cols.forEach(([, n], c) => { for (let r = 0; r < n; r++) q.ball(...node(c, r), 0.27, [C.sky, C.rose, C.yellow][c], { rough: 0.3 }); }); q.box(0, 0, 0, 3.8, 0.16, 0.7, C.slate); for (const [x] of cols) q.cyl(x, 0.1, 0, 0.04, 0.5, C.oak, { seg: 6, b: 0.005 }); }));
-    },
-    // seluler: ponsel
-    seluler(K) {
-      [[-1.2, -0.2, C.ink, 0.15], [0.3, 0.5, C.rose, -0.05], [1.6, -0.3, C.white, -0.2]].forEach(([x, z, c, r], n) => L.part({ at: inside(K, x, 0, z), drop: 5 + n, turn: -1.2, plan: false }, (g) => g.at(0, 0, 0, FACE + r, (q) => { q.panel(0, 0, 0, 1.2, 2.3, 0.2, 0.2, c, { b: 0.05, rough: 0.3 }).panel(0, 0.12, 0.09, 1.04, 2.04, 0.06, 0.12, [C.sky, C.cream, C.navy][n]); for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) q.box(-0.3 + a * 0.3, 1.5 - b * 0.34, 0.13, 0.2, 0.2, 0.04, [C.white, C.yellow, C.coral, C.lime][(a + b * 2 + n) % 4], { b: 0.03 }); })));
-    },
-    // gim & jaringan: stik dan router
-    gim(K) {
-      L.part({ at: inside(K, -1.1, 0.35, 0.5), drop: 6, turn: 1, plan: false }, (g) => g.at(0, 0.35, 0, FACE, (q) => { q.ext(roundRect(2.1, 0.95, 0.45), 0, 0.2, 0, 0.42, C.navy, { b: 0.12 }).ext(roundRect(0.72, 1.3, 0.34), -0.8, 0, 0, 0.42, C.navy, { b: 0.12, rz: -0.35 }).ext(roundRect(0.72, 1.3, 0.34), 0.8, 0, 0, 0.42, C.navy, { b: 0.12, rz: 0.35 }).box(-0.6, 0.18, 0.2, 0.44, 0.14, 0.1, C.white).box(-0.6, 0.03, 0.2, 0.14, 0.44, 0.1, C.white); for (let k = 0; k < 4; k++) q.cyl(0.6 + Math.cos(k * 1.571) * 0.16, 0.25 + Math.sin(k * 1.571) * 0.16, 0.2, 0.09, 0.1, [C.rose, C.lime, C.sky, C.yellow][k], { rx: Math.PI / 2, seg: 12 }); }));
-      L.part({ at: inside(K, 1.1, 0, -0.5), drop: 6, turn: -1, plan: false }, (g) => g.at(0, 0, 0, FACE, (q) => { q.slab(0, 0, 0, 2.2, 0.5, 1.4, 0.16, C.white, { b: 0.07 }); for (let k = 0; k < 5; k++) q.box(-0.8 + k * 0.4, 0.12, 0.68, 0.26, 0.2, 0.06, k < 2 ? C.orange : C.ink, { b: 0.01 }); for (const s of [-0.9, 0, 0.9]) q.cyl(s, 0.4, -0.6, 0.06, 1.7, C.slate, { seg: 10, rz: -s * 0.12 }); }));
-      for (let k = 0; k < 3; k++) L.part({ at: inside(K, 1.1, 1.1, -0.9), drop: 5, plan: false, live: (o, t) => { const q = (t * 0.6 + k / 3) % 1; o.y += 0.8 + q * 0.9; o.s *= (0.4 + q) * (q > 0.75 ? (1 - q) * 4 : 1) + 0.001; } }, (g) => g.at(0, 0, 0, FACE, (q) => q.tor(0, 0, 0, 0.6, 0.06, C.teal, { arc: 1.6, rz: 0.77 })));
-    },
-    // lainnya: palu, obeng, dan kubus kayu
-    umum(K) {
-      L.part({ at: inside(K, -0.9, 0.1, 0.2), drop: 6, turn: 0.8, plan: false }, (g) => g.at(0, 0, 0, FACE, (q) => q.box(0, 0, 0, 0.26, 2.2, 0.26, C.wood, { b: 0.08 }).box(0, 2, 0, 1.4, 0.55, 0.55, C.slate, { b: 0.08 })));
-      L.part({ at: inside(K, 0.5, 0.1, -0.3), drop: 5, turn: -0.8, plan: false }, (g) => g.at(0, 0, 0, FACE, (q) => q.cyl(0, 0, 0, 0.26, 1.1, C.red, { seg: 18 }).cyl(0, 1.05, 0, 0.08, 1.1, C.light, { seg: 10 })));
-      L.part({ at: inside(K, 1.4, 0, 0.9), drop: 5, turn: 1, plan: false }, (g) => g.box(0, 0, 0, 1, 1, 1, C.yellow, { b: 0.08, ry: 0.3 }).box(-0.1, 1, 0, 0.8, 0.8, 0.8, C.teal, { b: 0.08, ry: -0.2 }));
-    },
-  };
+  const FILL = fillings(L, inside);
   kits.forEach((kit, k) => { FILL[kit](k); mark(k); });
   L.parts.forEach((p, i) => { p.tray = own[i]; p.lid = i < n; }); L.spots = spots; L.cols = cols;
 }

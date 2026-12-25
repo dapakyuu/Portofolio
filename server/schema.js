@@ -55,9 +55,14 @@ export const PROFILE = {
   cv: list("CV", "CV", { label: text("Nama Tombol", { ...need, max: 40 }), href: { type: "pdf", label: "Berkas PDF", max: 300, required: true } }, { most: 6 }),
 };
 
-/** Isi kotak keahlian yang tersedia, sama dengan model di src/city/lots-town.js. */
-export const KITS = { web: "Halaman Web", ai: "Jaringan Saraf", seluler: "Ponsel", gim: "Stik Gim dan Router", umum: "Kotak Perkakas" };
-export const SKILL = { title: text("Nama", { ...need, max: 60 }), kit: { type: "kit", label: "Model di Situs", options: KITS, hint: "Benda yang tampil di kotak keahlian. Otomatis berarti ditebak dari namanya." }, description: long("Uraian", { ...need, max: 400 }), tools: tags("Alat", { hint: "Tekan Enter setelah tiap nama." }) };
+/** Isi kotak keahlian yang tersedia. Modelnya di src/city/lots-town.js dan skills.js, tebakannya di src/shared/kits.js,
+ *  gambarnya di public/assets/ringan/keahlian-*.webp. */
+export const KITS = {
+  web: "Halaman Web", seluler: "Ponsel", ai: "Jaringan Saraf", grafik: "Grafik Data", basisdata: "Basis Data", iot: "Mikrokontroler dan Sensor",
+  jaringan: "Router dan Server", konsol: "Stik dan Mesin Gim", gim: "Stik Gim dan Router", awan: "Awan dan Kontainer", keamanan: "Gembok dan Perisai", bot: "Robot",
+  kantor: "Dokumen Kantor", desain: "Papan Desain", video: "Kamera dan Klaket", umum: "Kotak Perkakas",
+};
+export const SKILL = { title: text("Nama", { ...need, max: 60 }), kit: { type: "kit", label: "Model di Situs", options: KITS, hint: "Benda 3D yang tampil di kotak keahlian ini." }, description: long("Uraian", { ...need, max: 400 }), tools: tags("Alat", { hint: "Tekan Enter setelah tiap nama." }) };
 /** Satu kejadian di riwayat hidup. Urutan tampilnya dihitung dari tanggal mulai. */
 export const STEP = {
   kind: { type: "choice", label: "Jenis", options: { pendidikan: "Pendidikan", pekerjaan: "Pekerjaan", pencapaian: "Pencapaian" }, required: true },

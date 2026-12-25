@@ -34,7 +34,9 @@ terakhir) dan bisa dimuat kembali.
 Miniatur project baru dibuat otomatis dari kategori dan teknologinya; bentuk, hiasan, dan warnanya bisa
 dipilih sendiri di samping formulir.
 
-**Model keahlian.** Benda di dalam kotak keahlian ditebak dari namanya, atau dipilih sendiri di "Model di Situs".
+**Model keahlian.** Ada 16 model untuk isi kotak keahlian. Selama belum dipilih, modelnya ditebak dari nama
+keahlian, misalnya "IoT" menjadi mikrokontroler dan "Microsoft Office" menjadi dokumen kantor. Untuk
+menentukannya sendiri, klik **Ganti Model** di "Model di Situs".
 
 **Riwayat Hidup** berisi pendidikan, pekerjaan, dan pencapaian. Urutannya mengikuti tanggal mulai, jadi
 boleh diisi dari mana saja. Bulan boleh dikosongkan; tanpa bulan, kejadian dianggap terjadi di awal

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
-const KEYS = [["→ ↓", "berikutnya"], ["← ↑", "sebelumnya"], ["1 – 5", "Keahlian, Riwayat, Project, Tentang, Kontak"], ["B", "bongkar atau rakit"], ["/", "buka daftar ini"]];
+const KEYS = [["→ ↓", "berikutnya"], ["← ↑", "sebelumnya"], ["1 – 5", "Keahlian, Riwayat, Project, Tentang, Kontak"], ["B", "bongkar atau rakit"], ["P", "putar atau hentikan piringan"], ["/", "buka daftar ini"]];
 
 /** Daftar semua bagian dan project yang bisa dicari, untuk berpindah langsung tanpa scroll. */
 export default function Jump({ open, onClose, places, onGo }) {

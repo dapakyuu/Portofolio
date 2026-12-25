@@ -6,13 +6,21 @@ import path from "node:path";
 import { after, before, describe, test } from "node:test";
 import { createCms } from "./app.js";
 import { hashPassword } from "./password.js";
-import { check, slugOf } from "./schema.js";
+import { check, KITS, slugOf } from "./schema.js";
 import { readLink, songsFrom, tidy } from "./songs.js";
+import { guess, NAMES } from "../src/shared/kits.js";
 
 const seed = "public/content/site.json", site = () => JSON.parse(readFileSync(seed, "utf8")), SANDI = "sandi-khusus-uji";
 const PNG = Buffer.concat([Buffer.from("89504e470d0a1a0a", "hex"), Buffer.alloc(40)]);
 
 describe("skema", () => {
+  test("tiap model keahlian punya nama, tebakan, dan gambar", () => {
+    const names = Object.keys(KITS).sort(), art = readdirSync("public/assets/ringan").flatMap((f) => f.match(/^keahlian-(.+)\.webp$/)?.[1] ?? []).sort();
+    assert.deepEqual([...NAMES].sort(), names);
+    assert.deepEqual(art, names);
+    const want = { "Web Development": "web", "Machine Learning & AI": "ai", "Mobile App Development": "seluler", "Game & Jaringan": "gim", "Game Development": "konsol", "Jaringan Komputer": "jaringan", "IoT & Mikrokontroler": "iot", "Microsoft Office": "kantor", "UI/UX Design": "desain", Memasak: "umum" };
+    for (const [title, kit] of Object.entries(want)) assert.equal(guess(title), kit, title);
+  });
   const fails = (edit) => { const s = site(); edit(s); return check(s).errors.map((e) => e.at); };
   test("isi sekarang lolos tanpa berubah", () => {
     const r = check(site());

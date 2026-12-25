@@ -164,15 +164,14 @@ export default function Projects({ focus }) {
   return (
     <section id="r-project" className="works">
       <div className="wrap">
-        <Reveal as="h2">{t.title}</Reveal>
-        <Reveal as="p" className="sub">{t.subtitle}</Reveal>
-        <Reveal className="tools">
-          <div className="views" role="group" aria-label="Tampilan Project">
+        <div className="works-head">
+          <div><Reveal as="h2">{t.title}</Reveal><Reveal as="p" className="sub">{t.subtitle}</Reveal></div>
+          <Reveal className="views" role="group" aria-label="Tampilan Project">
             {VIEWS.map(([id, label, Icon]) => <button key={id} type="button" aria-pressed={view === id} onClick={() => change(id)}><Icon /> {label}</button>)}
-          </div>
-          <div className="filters" role="group" aria-label="Kategori">
-            {groups.map(([name, n]) => <button key={name} type="button" aria-pressed={filter === name} onClick={() => { target.current = null; setFilter(name); }}>{name} <span>{n}</span></button>)}
-          </div>
+          </Reveal>
+        </div>
+        <Reveal className="filters" role="group" aria-label="Kategori">
+          {groups.map(([name, n]) => <button key={name} type="button" aria-pressed={filter === name} onClick={() => { target.current = null; setFilter(name); }}>{name} <span>{n}</span></button>)}
         </Reveal>
         {view === "scroll" ? <Stack key={filter} items={items} focus={target.current} /> : <Cards key={filter} items={items} focus={target.current} />}
       </div>

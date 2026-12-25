@@ -40,7 +40,7 @@ export async function createWorld(canvas, site, shots, stops, onTick, late) {
   const post = createPost(renderer, { samples: small ? 2 : 4 });
 
   /* ---- keadaan ---- */
-  const state = { s: 0, goal: 0, t: 0, dt: 0, intro: 0, now: 0, px: 0, py: 0, mx: 0, my: 0, open: false, own: null, cur: 0, grow: 0, build: 1, lift: -1, spin: 0, spinTo: 0, orbit: 0, whole: 0, press: 0, vPress: 0, peek: -1, pick: N - 1, ride: 0, step: -1, paints: new Map() }, lifts = site.skills.map(() => 0), hops = rail ? rail.spots.map(() => 0) : [];
+  const state = { s: 0, goal: 0, t: 0, dt: 0, intro: 0, now: 0, px: 0, py: 0, mx: 0, my: 0, open: false, own: null, cur: 0, grow: 0, build: 1, lift: -1, spin: 0, spinTo: 0, orbit: 0, whole: 0, play: true, run: 1, rest: 0, point: false, press: 0, vPress: 0, peek: -1, pick: N - 1, ride: 0, step: -1, paints: new Map() }, lifts = site.skills.map(() => 0), hops = rail ? rail.spots.map(() => 0) : [];
   let W = 1, H = 1, tall = false, ratio = 1, plan = [];
   const cityY = T + 1.9, [cw, cd] = town.size;
 
@@ -185,14 +185,16 @@ export async function createWorld(canvas, site, shots, stops, onTick, late) {
     const j = clamp(i < FIRST ? FIRST : i, FIRST, ABOUT), g0 = phase(FIRST, s).in, off = end.in, deckIn = ease(part(g0, 0.34, 0.62)) * (1 - ease(part(off, 0.3, 0.52))), k0 = i >= FIRST && i < ABOUT ? f : 0;
     const mid = k0 > 0.46, cur = i < FIRST ? FIRST : mid ? i + 1 : Math.min(i, ABOUT), ph = phase(cur, s), lot = lots[cur - FIRST];
     if (state.cur !== cur) { state.cur = cur; state.own = null; state.open = false; state.spinTo = 0; state.orbit = 0; } // tiap project mulai dari sisi depannya
-    if (deckIn > 0) { state.orbit += TURN * dt; state.whole += TURN * dt; }
+    // lengan diklik: jarum menepi lebih dulu lalu piringan melambat; saat diputar lagi keduanya kembali
+    state.rest = clamp(state.rest + (state.play ? -dt : dt) / 0.9); state.run += ((state.play ? 1 : 0) - state.run) * (1 - Math.exp(-dt * 2.6)); if (!state.play && state.run < 0.004) state.run = 0;
+    if (deckIn > 0) { state.orbit += TURN * dt * state.run; state.whole += TURN * dt * state.run; }
     /* diklik: bangunan menyusul ke keadaan yang diminta berapa pun posisi gulirnya, lalu kembali mengikuti gulir setelah keduanya sama */
     const auto = built(ph.pin); if (state.own !== null) { const goal = state.open ? 0 : 1; state.own += clamp(goal - state.own, -dt / 1.1, dt / 1.1); if (state.own === goal && Math.abs(auto - goal) < 0.01) state.own = null; }
     const grow = Math.min(part(ph.in, 0.6, 1), 1 - part(ph.out, 0, 0.4)), build = state.own ?? auto, theta = YAW + state.orbit + [0, 0.1, -0.1][cur % 3] + sway * 1.6 + state.px * 0.09 + state.spin + (1 - ease(part(ph.in, 0.55, 1))) * -1.5 + ease(part(ph.out, 0, 0.45)) * 1.1;
     if (!hero && !final) lots.forEach((l) => { if (l !== lot || g0 <= 0.6) hideLot(l); });
     if (!hero && !final && g0 > 0.6) { base(0, 0, 0, theta, 1 + state.press * 0.5, 1 - state.press); setLot(lot, grow, build); }
     state.grow = hero || final || g0 <= 0.6 ? 0 : grow; state.build = build; deck.color(state.paints.get(cur) ?? colors[cur - FIRST] ?? HOUSE);
-    deck.update(dt, { size: hero ? 0 : deckIn, a: j - FIRST, b: Math.min(j - FIRST + 1, ABOUT - FIRST), flip: part(k0, 0.3, 0.68), drop: part(g0, 0.46, 0.74), needle: Math.min(part(cur === FIRST ? g0 : ph.in, 0.76, 1), 1 - part(ph.out, 0, 0.14)), turn: theta - state.orbit + state.whole });
+    deck.update(dt, { size: hero ? 0 : deckIn, a: j - FIRST, b: Math.min(j - FIRST + 1, ABOUT - FIRST), flip: part(k0, 0.3, 0.68), drop: part(g0, 0.46, 0.74), needle: Math.min(part(cur === FIRST ? g0 : ph.in, 0.76, 1), 1 - part(ph.out, 0, 0.14), 1 - state.rest), lit: state.point, turn: theta - state.orbit + state.whole });
 
     /* mobil */
     const grid = hero || final, L = cols * STEP, wake = hero ? part(state.intro, 0.92, 1) * (1 - part(leave, 0, 0.1)) : part(join, 0.94, 1);
@@ -232,7 +234,10 @@ export async function createWorld(canvas, site, shots, stops, onTick, late) {
   function pick(x, y) {
     const { i, f } = locate(state.s), kind = plan[i].kind;
     if (state.grow > 0.5) { // miniatur bisa disentuh selama tampak, juga ketika belum selesai tersusun
-      const lot = lots[state.cur - FIRST]; aim(x, y); return shoot(WORLD, [-7, T, -7, 7, lerp(lot.open, lot.height, state.build) + 0.5, 7]) !== null || shoot(WORLD, [-DECK.r, T, -DECK.r, DECK.r + 1.8, T + 2.4, DECK.r]) !== null ? { kind: "lot" } : null;
+      const lot = lots[state.cur - FIRST]; aim(x, y);
+      const near = (list) => list.reduce((a, d) => (d !== null && d < a ? d : a), Infinity), arm = near([shoot(deck.arm.matrixWorld, deck.grips[0]), shoot(deck.root.matrixWorld, deck.grips[1])]);
+      if (arm < near([shoot(WORLD, [-6, T, -6, 6, lerp(lot.open, lot.height, state.build), 6])])) { V.set(0, 0.9, 4.4).applyMatrix4(deck.arm.matrixWorld).project(camera); return { kind: "arm", x: (V.x + 1) / 2 * W, y: (1 - V.y) / 2 * H }; }
+      return shoot(WORLD, [-7, T, -7, 7, lerp(lot.open, lot.height, state.build) + 0.5, 7]) !== null || shoot(WORLD, [-DECK.r, T, -DECK.r, DECK.r + 1.8, T + 2.4, DECK.r]) !== null ? { kind: "lot" } : null;
     }
     if (kind === "skills" && f < 0.3) {
       aim(x, y); let best = null, d = 1e9;
@@ -285,7 +290,10 @@ export async function createWorld(canvas, site, shots, stops, onTick, late) {
     /** Lompatan jauh: berangkat dari dekat tujuan supaya tidak memutar semua project. */
     jump(y) { if (Math.abs(y - state.s) > H * 3) state.s = y - Math.sign(y - state.s) * H * 0.9; },
     /** Membongkar bila sedang terpasang, merakit bila sedang terurai, di posisi gulir mana pun. */
-    toggle() { state.open = state.own !== null ? !state.open : state.build > 0.5; state.own ??= state.build; return state.open; }, tap() { state.vPress += 1.1; }, spin(d) { state.spinTo = clamp(state.spinTo + d, -2.6, 2.6); }, peek(n) { state.peek = n; }, lift(n) { state.lift = n; }, step(n) { state.step = n; },
+    toggle() { state.open = state.own !== null ? !state.open : state.build > 0.5; state.own ??= state.build; return state.open; }, tap() { state.vPress += 1.1; },
+    /** Lengan pemutar: menghentikan atau memutar piringan. Pilihannya berlaku di semua project. */
+    needle() { state.play = !state.play; return state.play; }, point(on) { state.point = on; },
+    spin(d) { state.spinTo = clamp(state.spinTo + d, -2.6, 2.6); }, peek(n) { state.peek = n; }, lift(n) { state.lift = n; }, step(n) { state.step = n; },
     /** Gambar yang menyusul; perubahan dikirim ke kartu grafis lewat refresh() supaya tidak tersendat berkali-kali. */
     fill: (id, im) => atlas.fill(id, im), refresh() { atlas.texture.needsUpdate = true; },
     /** Warna pemutar untuk benda yang sedang tampil; null = kembali ke warna asli project. */

@@ -150,14 +150,22 @@ function Rows({ f, at, value = [], onChange, make = () => ({}), onRow, art }) {
   );
 }
 
-/** Model 3D di kotak keahlian, dipilih dari gambarnya. */
+/** Model 3D di kotak keahlian. Selama belum dipilih, modelnya ditebak dari nama keahlian. */
 function Kit({ f, value, onChange, row }) {
-  const auto = guess(row.title);
+  const [open, setOpen] = useState(false), auto = guess(row.title), now = value ?? auto, list = useId();
   return (
-    <div className="kits" role="group" aria-label={f.label}>
-      {[[undefined, "Otomatis", auto], ...Object.entries(f.options).map(([k, name]) => [k, name, k])].map(([k, name, look]) => (
-        <button key={name} type="button" aria-pressed={value === k} onClick={() => onChange(k)}><img src={`../assets/ringan/keahlian-${look}.webp`} alt="" loading="lazy" /><span>{name}</span></button>
-      ))}
+    <div className="kit">
+      <div className="kit-now">
+        <img src={`../assets/ringan/keahlian-${now}.webp`} alt="" />
+        <p role="status"><b>{f.options[now]}</b><span>{value ? "Pilihanmu sendiri." : "Dipilih otomatis dari nama keahlian. Kalau namanya diubah, modelnya bisa ikut berganti."}</span></p>
+        <button type="button" className="ghost" aria-expanded={open} aria-controls={list} onClick={() => setOpen(!open)}>{open ? "Tutup Pilihan" : "Ganti Model"}</button>
+      </div>
+      <div id={list} className="kits" role="group" aria-label={f.label} hidden={!open}>
+        {open && Object.entries(f.options).map(([k, name]) => (
+          <button key={k} type="button" aria-pressed={now === k} onClick={() => onChange(k)}><img src={`../assets/ringan/keahlian-${k}.webp`} alt="" loading="lazy" /><span>{name}</span></button>
+        ))}
+      </div>
+      {open && value && <button type="button" className="link" onClick={() => onChange(undefined)}>Pilihkan Otomatis dari Nama</button>}
     </div>
   );
 }

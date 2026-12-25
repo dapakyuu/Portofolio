@@ -109,7 +109,7 @@ export async function startCity({ root, site, places, onStatus, onJump, onWrite,
   onStatus(84, 97, "Menyusun bangunan"); await pause(40); // memberi layar kesempatan menggambar angkanya
   while (root.hidden) await pause(200); // pengunjung pindah ke tampilan ringan: kota disusun nanti, saat ukurannya bisa dibaca lagi
   const missing = new Set(late), arrived = new Map(shots);
-  let last = -1;
+  let last = -1, over = null; // over = benda yang sedang ditunjuk tetikus
   world = await createWorld(canvas, site, arrived, stops, (now) => {
     // teks memudar saat keluar-masuk layar, memberi ruang untuk adegan perakitan
     now.plan.forEach((p, k) => { const d = now.s < p.a ? (p.a - now.s) * 1.15 : now.s > p.b ? (now.s - p.b) * 1.5 : 0, o = Math.round(clamp(1.12 - d / (now.H * 0.26), 0, 1) * 50) / 50, c = copies[k]; if (c.o !== o) { c.o = o; c.style.opacity = o; c.style.visibility = o ? "" : "hidden"; } });
@@ -125,7 +125,7 @@ export async function startCity({ root, site, places, onStatus, onJump, onWrite,
       if (kind === "index" && !hand) deal.scrollLeft = now.flick * (deal.scrollWidth - deal.clientWidth) / Math.max(1, titles.length - 1);
     }
     labels(now); highlight(now); stand(now.step); html.classList.toggle("night", now.night > 0.5);
-    if (!now.grid) tag.hidden = true;
+    if (!now.grid && !(over?.kind === "arm" && world?.state.grow > 0.5)) tag.hidden = true;
   }, missing);
   for (const id of missing) if (!late.has(id)) world.fill(id, shots.get(id) ?? null); // tiba selagi kota disusun
   world.refresh();
@@ -137,14 +137,15 @@ export async function startCity({ root, site, places, onStatus, onJump, onWrite,
   /** Bagian yang boleh ditunjuk: panggung dan teks, kecuali tombol dan tautan. Di ponsel hanya panggungnya. */
   const free = (e) => !e.target.closest?.(OWN) && !(isTall() && e.target.closest?.(".sheet")), side = (x) => (x < innerWidth * 0.42 ? -1 : x > innerWidth * 0.58 ? 1 : 0);
   const canGo = (d) => d && !!kinds[here() + d];
-  let over = null, drag = null, down = null;
+  let drag = null, down = null;
+  const armText = () => (world.state.play ? "Hentikan Piringan" : "Putar Piringan");
   addEventListener("pointermove", (e) => {
     if (drag) { const d = e.clientX - drag.x; drag.far += Math.abs(d); if (drag.far > 5) { world.spin(d * 0.009); drag.x = e.clientX; html.classList.add("grab"); } return; }
     if (e.pointerType !== "mouse" || busy()) return;
-    const open = free(e); over = open ? world.pick(e.clientX, e.clientY) : null; const text = over?.kind === "city" && name(over.id);
+    const open = free(e); over = open ? world.pick(e.clientX, e.clientY) : null; const arm = over?.kind === "arm", text = arm ? armText() : over?.kind === "city" && name(over.id); world.point(arm);
     const d = open && !over ? side(e.clientX) : 0; html.dataset.side = canGo(d) ? (d < 0 ? "kiri" : "kanan") : "";
     root.style.cursor = over ? (over.kind === "lot" ? "grab" : ["sleeve", "station"].includes(over.kind) || text ? "pointer" : "default") : ""; tag.hidden = !text;
-    if (text) { tag.textContent = text; tag.style.transform = `translate(${Math.round(over.x)}px, ${Math.round(over.y)}px) translate(-50%, -100%)`; }
+    if (text) { tag.textContent = text; tag.style.transform = `translate(${Math.round(over.x)}px, ${Math.round(over.y)}px) translate(${arm ? "-92%, -115%" : "-50%, -100%"})`; }
     if (over?.kind === "sleeve") world.peek(over.n); else if (!e.target.closest?.(".index a")) world.peek(-1);
     if (isTall()) return;
     lift(over?.kind === "tray" ? over.n : Number(e.target.closest?.("[data-skill]")?.dataset.skill ?? -1));
@@ -163,6 +164,7 @@ export async function startCity({ root, site, places, onStatus, onJump, onWrite,
     const near = e.target.closest?.("[data-card]"); if (near && cardsIn(here()) > 1) { if (+near.dataset.card !== card) travel(here(), +near.dataset.card); return; }
     if (!free(e) || turned) { turned = false; return; }
     const h = world.pick(e.clientX, e.clientY);
+    if (h?.kind === "arm") { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) <= 8) { world.needle(); tag.textContent = armText(); } return; }
     if (h?.kind === "tray") return cardsIn(here()) > 1 ? travel(here(), h.n) : lift(h.n);
     if (h?.kind === "station") return cardsIn(here()) > 1 ? travel(here(), h.n) : world.step(h.n);
     if (h?.kind === "sleeve" || (h?.kind === "city" && name(h.id))) { tag.hidden = true; root.style.cursor = ""; return go({ rumah: "tentang", pos: "kontak" }[h.id] ?? h.id); }
@@ -200,6 +202,7 @@ export async function startCity({ root, site, places, onStatus, onJump, onWrite,
     if (d) { e.preventDefault(); if (e.repeat && e.timeStamp - pressed < 420) return; pressed = e.timeStamp; move(d); }
     else if (to) { e.preventDefault(); go(to); }
     else if (e.key.toLowerCase() === "b" && world.state.grow > 0.5) world.toggle();
+    else if (e.key.toLowerCase() === "p" && world.state.grow > 0.5) { world.needle(); if (over?.kind === "arm") tag.textContent = armText(); }
     else if (e.key === " " || e.key.startsWith("Page")) halt();
   });
   for (const n of ["wheel", "touchmove"]) addEventListener(n, () => { if (ride > 0) halt(); world.step(-1); }, { passive: true }); // kereta kembali mengikuti scroll

@@ -81,6 +81,9 @@ function Hero() {
   );
 }
 
+/** Kartu yang miring mengikuti kursor. */
+function Tilt({ as: Tag = "article", max = 4, ...rest }) { return <Tag ref={useTilt(max)} {...rest} />; }
+
 const TRAYS = ["#69b7dd", "#ef7c5c", "#f0bf3a", "#a3c94f", "#74c9a8", "#f09a45"];
 function Skill({ skill, n }) {
   const ref = useTilt(7);
@@ -122,7 +125,7 @@ function Timeline() {
             return (
               <Reveal as="li" key={e.id} style={{ "--c": KINDS[e.kind].color }}>
                 <i aria-hidden="true"><Mark /></i>
-                <article><p className="life-when">{KINDS[e.kind].name}, {period(e)}</p><h3>{e.title}</h3>{e.place && <p className="life-place">{e.place}</p>}{e.story && <p>{e.story}</p>}</article>
+                <Tilt><p className="life-when">{KINDS[e.kind].name}, {period(e)}</p><h3>{e.title}</h3>{e.place && <p className="life-place">{e.place}</p>}{e.story && <p>{e.story}</p>}</Tilt>
               </Reveal>
             );
           })}
@@ -135,13 +138,13 @@ function Timeline() {
 function About() {
   const { profile: me, projects, sections: { about }, links } = useContent();
   return (
-    <section id="r-tentang" className="me sunlit">
+    <section id="r-tentang" className="me">
       <div className="wrap">
         <Reveal className="photo"><i className="vinyl" aria-hidden="true"><i /></i><img src={me.photo} alt={me.name} loading="lazy" /></Reveal>
         <div>
           <Reveal as="h2">{about.title}</Reveal>
           <Reveal as="p" delay={60} className="school">{me.degree}, {me.university}</Reveal>
-          <ul className="story">{me.summary.flatMap((x) => bits(x)).map((x, i) => <Reveal as="li" key={x} delay={100 + i * 50}>{x}</Reveal>)}</ul>
+          <ul className="story">{me.summary.flatMap((x) => bits(x)).map((x, i) => <Reveal as="li" key={x} delay={100 + i * 50}><div>{x}</div></Reveal>)}</ul>
           <Reveal as="dl" delay={200} className="facts">
             {[["IPK", me.gpa], ["Project", projects.length], ["Bahasa", me.languages?.join(", ")], ["Status", me.availability]].filter(([, v]) => v).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
           </Reveal>
@@ -155,7 +158,7 @@ function About() {
 function Contact() {
   const { sections: { contact: t }, links } = useContent();
   return (
-    <section id="r-kontak" className="reach sunlit">
+    <section id="r-kontak" className="reach">
       <div className="wrap">
         <Reveal as="h2">{t.title}</Reveal>
         <Reveal as="p" className="sub">{t.subtitle}</Reveal>
@@ -184,7 +187,7 @@ export default function LightView({ focus, onOpen3d }) {
     <div className="light" onClick={jump}>
       <a className="skip" href="#r-project">Langsung ke project</a>
       <Header onOpen3d={onOpen3d} />
-      <main><Hero /><Skills /><Timeline /><Projects focus={focus} /><About /><Contact /></main>
+      <main><Hero /><Skills /><Timeline /><Projects focus={focus} /><div className="wall sunlit"><About /><Contact /></div></main>
       <footer><div className="wrap"><p>© {new Date().getFullYear()} {profile.name}</p><a href="#r-beranda" className="up"><HiArrowUp /> Kembali ke Atas</a></div></footer>
     </div>
   );
