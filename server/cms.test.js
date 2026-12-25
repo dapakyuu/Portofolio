@@ -39,6 +39,24 @@ describe("skema", () => {
     s.projects[0].asing = 1;
     assert.equal("asing" in check(s).value.projects[0], false);
   });
+  test("isi lama tanpa riwayat hidup tetap sah", () => {
+    const s = site();
+    delete s.timeline;
+    delete s.sections.timeline;
+    const r = check(s);
+    assert.deepEqual(r.errors, []);
+    assert.equal(r.value.sections.timeline.title, "Riwayat hidup");
+  });
+  test("tanggal dan jenis riwayat hidup diperiksa", () => {
+    const at = (edit) => fails((s) => edit(s.timeline[2]));
+    assert.deepEqual(at((e) => { e.start = "2025-13"; }), ["timeline.2.start"]);
+    assert.deepEqual(at((e) => { delete e.start; }), ["timeline.2.start"]);
+    assert.deepEqual(at((e) => { e.end = "2024-12"; }), ["timeline.2.end"]);
+    assert.deepEqual(at((e) => { e.end = "2025"; }), []);
+    assert.deepEqual(at((e) => { delete e.end; }), []);
+    assert.deepEqual(at((e) => { e.kind = "toString"; }), ["timeline.2.kind"]);
+    assert.deepEqual(at((e) => { e.kind = ["pencapaian"]; }), ["timeline.2.kind"]);
+  });
   test("id dibuat dari judul", () => {
     assert.equal(slugOf("Kasir — Toko Bu Ani"), "kasir-toko-bu-ani");
     assert.equal(slugOf("Kasir", ["kasir", "kasir-2"]), "kasir-3");

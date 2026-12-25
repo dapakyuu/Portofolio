@@ -66,6 +66,10 @@
       "title": "Apa yang saya kerjakan",
       "subtitle": "Bidang yang saya kuasai dari pendidikan, pelatihan, dan project yang telah saya kerjakan."
     },
+    "timeline": {
+      "title": "Riwayat hidup",
+      "subtitle": "Pendidikan, pekerjaan, dan pencapaian, diurutkan dari yang paling awal."
+    },
     "projects": {
       "title": "Karya yang pernah saya buat",
       "subtitle": "Dari riset, tugas kuliah, dan magang hingga project pribadi.",
@@ -130,6 +134,50 @@
         "MikroTik",
         "Networking"
       ]
+    }
+  ],
+  "timeline": [
+    {
+      "id": "s1-teknik-komputer",
+      "kind": "pendidikan",
+      "title": "S1 Teknik Komputer",
+      "place": "Universitas Pendidikan Indonesia, Kampus Cibiru",
+      "start": "2022",
+      "end": "2026",
+      "story": "Lulus dengan IPK 3.95."
+    },
+    {
+      "id": "mtcna",
+      "kind": "pencapaian",
+      "title": "Sertifikat MTCNA",
+      "place": "MikroTik",
+      "start": "2024-08",
+      "story": "MikroTik Certified Network Associate, berlaku sampai Agustus 2027."
+    },
+    {
+      "id": "winnicode",
+      "kind": "pekerjaan",
+      "title": "Laravel Web Developer",
+      "place": "PT. Winnicode Garuda Teknologi, Bandung",
+      "start": "2025-02",
+      "end": "2025-06",
+      "story": "Magang, mengerjakan web portal berita Winnicode."
+    },
+    {
+      "id": "asah-dicoding",
+      "kind": "pendidikan",
+      "title": "Studi Independen Machine Learning",
+      "place": "ASAH by Dicoding",
+      "start": "2025-08",
+      "end": "2026-01"
+    },
+    {
+      "id": "best-capstone-project",
+      "kind": "pencapaian",
+      "title": "Best Capstone Project",
+      "place": "ASAH by Dicoding",
+      "start": "2026",
+      "story": "AI-Powered Interview Assessment System, penilaian wawancara dengan LLM dan analisis multimodal."
     }
   ],
   "projects": [

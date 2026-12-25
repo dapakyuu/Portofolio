@@ -8,8 +8,7 @@
 .scene { position: fixed; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.7s; }
 .ready .scene { opacity: 1; }
 .hop .scene { opacity: 0; transition-duration: 0.12s; }
-.status { color: var(--fg); position: fixed; right: var(--edge); bottom: 32px; font-weight: 600; }
-.ready .status, html:not(.ready) :is(.bar, .hint) { display: none; }
+html:not(.ready) :is(.bar, .hint) { display: none; }
 
 .city header { position: fixed; inset: 0 0 auto; z-index: 5; display: flex; align-items: center; gap: 12px; padding: 18px var(--edge); color: var(--fg); pointer-events: none; }
 .city header > * { pointer-events: auto; }
@@ -31,7 +30,8 @@ kbd { font: inherit; font-size: 0.88em; padding: 1px 7px; border-radius: 5px; bo
 .head { grid-area: head; justify-self: center; text-align: center; }
 .left { grid-area: left; align-self: center; } .right { grid-area: right; align-self: center; }
 .foot { grid-area: foot; }
-.hero { height: 130vh; } .skills { height: 165vh; } .index { height: 225vh; } .project { height: 182vh; } .about { height: 185vh; } .contact { height: 240vh; }
+.deal { display: contents; }
+.hero { height: 130vh; } .skills { height: 165vh; } .timeline { height: 235vh; } .index { height: 225vh; } .project { height: 182vh; } .about { height: 185vh; } .contact { height: 240vh; }
 
 .city h1 { font-size: clamp(40px, 5.2vw, 88px); }
 .head h2 { font-size: clamp(34px, 3.8vw, 62px); }
@@ -44,6 +44,10 @@ kbd { font: inherit; font-size: 0.88em; padding: 1px 7px; border-radius: 5px; bo
 .hero .lead { max-width: 36em; text-wrap: pretty; }
 .kind { font-weight: 700; margin-bottom: 10px; }
 .about-this { margin-top: 16px; text-wrap: pretty; }
+@media (min-width: 861px) and (min-height: 520px) and (min-aspect-ratio: 105/100) { /* cerita dipecah menjadi kartu-kartu pendek */
+  .about-this, .about-this + .about-this { display: grid; gap: 9px; margin-top: 12px; } .about .about-this + .about-this { margin-top: 9px; }
+  .about-this span { padding: 11px 15px 12px; border-radius: 12px; background: var(--paper); color: var(--ink); box-shadow: 0 3px 0 #b9a982, 0 8px 16px rgb(12 5 2 / 0.26); font-size: 0.92em; line-height: 1.42; }
+}
 .acts { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; } .left .acts, .right .acts { margin-top: 24px; } .hero .acts { flex: none; flex-wrap: nowrap; }
 .project .left .acts { display: grid; grid-template-columns: repeat(2, max-content); }
 .count { margin-top: 18px; font-weight: 600; }
@@ -54,9 +58,29 @@ kbd { font: inherit; font-size: 0.88em; padding: 1px 7px; border-radius: 5px; bo
 .skills li.now::before { opacity: 0.12; }
 .skills li > * { position: relative; }
 .skills li p { margin-top: 6px; font-size: 16px; line-height: 1.45; }
-.skills li .set { font-weight: 600; }
-@media (min-width: 861px) and (min-aspect-ratio: 105/100) { /* keahlian lebih dari enam: uraian dipotong dua baris */
+.skills li .set { font-weight: 600; } .set span:not(:last-child)::after { content: ", "; }
+.mark, .index img { display: none; }
+@media (min-width: 861px) and (min-height: 520px) and (min-aspect-ratio: 105/100) { /* keahlian lebih dari enam: uraian dipotong dua baris */
   .many ul { gap: 22px !important; } .many li p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 15px; } .many li .set { display: none; }
+}
+/* riwayat hidup: tiap kejadian ditandai warna jenisnya, sama dengan alas stasiunnya */
+.timeline { --col: clamp(236px, 21.5vw, 370px); }
+.timeline ol { display: grid; gap: clamp(16px, 4vh, 40px); }
+.timeline li { position: relative; padding-left: 26px; }
+.timeline li::before { content: ""; position: absolute; inset: -9px -12px -9px -6px; border-radius: 12px; background: var(--fg); opacity: 0; transition: opacity 0.25s; }
+.timeline li.now::before { opacity: 0.13; }
+.timeline li::after { content: ""; position: absolute; left: 4px; top: 7px; width: 12px; height: 12px; border-radius: 4px; background: var(--c); }
+.timeline li > * { position: relative; }
+.when { font-weight: 700; font-size: 16px; line-height: 1.35; }
+.timeline h3 { margin-top: 3px; line-height: 1.15; }
+.timeline .place { margin-top: 3px; font-weight: 600; font-size: 16px; line-height: 1.35; }
+.timeline .story { margin-top: 5px; font-size: 16px; line-height: 1.42; }
+@media (min-width: 861px) and (min-height: 520px) and (min-aspect-ratio: 105/100) {
+  .timeline .story { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+  .timeline.many .story { display: none; }
+  .timeline.crowd ol { gap: 0; align-self: start; --row: min(58px, (100vh - 320px) / var(--steps)); }
+  .timeline.crowd li { height: var(--row); overflow: hidden; } .timeline.crowd li::before { inset: 0 0 4px -6px; } .timeline.crowd .place { display: none; }
+  .timeline.crowd .when { font-size: clamp(11px, var(--row) * 0.27, 15px); } .timeline.crowd h3 { font-size: clamp(12px, var(--row) * 0.33, 19px); margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
 /* daftar judul merapat sendiri ketika project bertambah */
 .index ol { --row: min(41px, (100vh - 330px) / var(--rows)); align-self: start; margin-top: clamp(0px, 5vh, 60px); }
@@ -132,36 +156,73 @@ kbd { font: inherit; font-size: 0.88em; padding: 1px 7px; border-radius: 5px; bo
 .keys { display: flex; flex-wrap: wrap; gap: 6px 18px; padding-top: 12px; border-top: 2px solid rgb(27 38 54 / 0.14); font-size: 14px; }
 .keys div { display: flex; gap: 7px; align-items: center; } .keys kbd { margin: 0; font-weight: 700; }
 
-/* layar tegak: miniatur di atas, teks sebagai lembar di bawah, kendali di tepi bawah */
-@media (max-width: 860px), (max-aspect-ratio: 105/100) {
-  body { font-size: 16px; }
+/* layar tegak: judul di atas panggung, miniatur di tengah, kartu kecil di bawah, kendali di tepi bawah */
+@media (max-width: 860px), (max-aspect-ratio: 105/100), (max-height: 519px) {
+  body { font-size: 15px; line-height: 1.45; }
   .city header { padding: 8px 16px; background: var(--paper); color: var(--ink); --fg: var(--ink); }
   .brand { font-size: 18px; }
   .mode { font-size: 15px; background: var(--ink); color: var(--paper); box-shadow: none; }
-  .find, .map, .paint, .hint, .city main::before { display: none; }
+  .find, .map, .paint, .hint { display: none; }
+  .city main::before { background: linear-gradient(180deg, rgb(4 24 25 / 0.86) 56px, rgb(4 24 25 / 0.55) 150px, transparent 250px); }
   .bar { left: 0; right: 0; bottom: 0; translate: none; gap: 8px; padding: 8px 12px max(8px, env(safe-area-inset-bottom)); background: var(--paper); color: var(--ink); --fg: var(--ink); }
   .prev, .next { width: 56px; height: 46px; border-radius: 10px; background: var(--ink); color: var(--paper); box-shadow: none; } :is(.prev, .next):hover { box-shadow: none; }
   .where { display: block; flex: 1; min-height: 46px; padding: 6px 10px; border: 0; border-radius: 10px; background: rgb(27 38 54 / 0.08); font-weight: 700; line-height: 1.2; }
-  .stop { color: var(--ink); --fg: var(--ink); }
-  .stop .copy { height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 12px 72px; }
-  .stop .sheet { display: block; height: auto; background: var(--paper); border-radius: 18px; padding: 18px 20px 20px; }
-  .stop.long { height: auto; padding: 50svh 0 34svh; }
-  .stop.long .copy { position: relative; height: auto; padding-bottom: 0; }
-  .sheet > * { justify-self: stretch; } .head { text-align: left; } .city h1 { font-size: 36px; } .head h2 { font-size: 32px; } .left h2 { font-size: 25px; }
-  .roles { font-size: 17px; } .hero .foot { display: block; } .hero .lead { margin-top: 12px; } .hero .acts { margin-top: 16px; gap: 10px; flex-wrap: wrap; } .hero .acts > * { flex: 1 1 auto; } .cv > button { width: 100%; }
-  .kind { margin-bottom: 6px; } .about-this { margin-top: 10px; line-height: 1.45; }
-  .left .acts, .right .acts { margin-top: 16px; } .brick, .ghost { padding: 10px 14px; min-height: 44px; }
-  .skills .left, .skills .right { gap: 20px; margin-top: 20px; } .index ol { margin-top: 0; } .index .left { margin-top: 14px; } .index li a { padding: 9px 0; margin: 0; font-size: 16px; background: none !important; }
-  .project .right { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-top: 14px; } .project .right h3, .count { display: none; }
-  .project .left .acts { grid-template-columns: 1fr 1fr; } .stack { display: contents; } .stack li { font-size: 16px; padding: 0; } .stack li::before, .stack li::after { display: none; }
-  .about .right { margin-top: 20px; }
-  .contact .foot { grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; } .contact .foot li:first-child { grid-column: 1 / -1; } .contact .foot a { background: var(--ink); color: var(--paper); box-shadow: none; } .contact .foot :is(a, button) { padding: 10px 14px; }
+  .stop { --cw: min(82vw, 440px); height: calc(100svh + 45svh + (var(--cards) - 1) * 52svh); }
+  .index.stop { height: 235svh; } .hero.stop { height: 130svh; } .contact.stop { height: 240svh; } .project.stop { height: 182svh; }
+  .stop .copy { height: 100svh; overflow-x: clip; }
+  .stop .sheet { position: absolute; inset: auto 0 74px; height: auto; padding: 0; display: flex; flex-direction: column; gap: 8px; align-items: stretch; touch-action: pan-y; }
+  /* judul: tidak ikut kartu, melainkan menempel di bawah menu */
+  :is(.head, .kind, .left > h2) { color: var(--paper); text-shadow: 0 1px 8px rgb(3 18 20 / 0.6); text-align: left; justify-self: stretch; pointer-events: none; }
+  .head { position: fixed; top: 68px; left: 16px; right: 16px; } .stop .copy { transform: translateZ(0); }
+  .city h1 { font-size: clamp(27px, 8.6vw, 44px); white-space: nowrap; } .roles { font-size: 15px; margin-top: 4px; line-height: 1.35; }
+  .head h2 { font-size: 27px; } .head .lead { font-size: 15px; margin-top: 4px; line-height: 1.35; } .timeline .head .lead { display: none; } .rest { pointer-events: auto; }
+  .left > h2 { position: fixed; top: 68px; left: 16px; right: 16px; font-size: 27px; }
+  .project .kind { position: fixed; top: 66px; left: 16px; right: 16px; margin: 0; font-size: 14px; } .project .left > h2 { top: 88px; font-size: 22px; line-height: 1.12; }
+  /* kartu */
+  .hero .foot, .project .left, .deal > * > li, .deal [data-card] { border-radius: 14px; background: var(--paper); color: var(--ink); --fg: var(--ink); box-shadow: 0 4px 0 #b9a982, 0 12px 20px rgb(12 5 2 / 0.3); }
+  .brick, .ghost { padding: 9px 13px; min-height: 44px; font-size: 15px; }
+  .hero .foot, .project .left { display: block; width: min(100% - 24px, 520px); padding: 13px 14px 14px; align-self: center; justify-self: auto; }
+  .hero .acts { margin-top: 11px; gap: 8px; } .hero .acts > * { flex: 1 1 auto; } .hero .acts :is(.brick, .ghost) { padding: 9px 10px; } .hero .cv > button { width: 100%; }
+  .about-this { margin: 0; line-height: 1.42; }
+  .project .left .acts { display: flex; margin-top: 11px; gap: 8px; } .project .acts > * { flex: 1 1 auto; } .project .acts :is(.brick, .ghost) { padding: 9px 8px; } .project .acts span { display: none; } .project .acts .ghost::first-letter { text-transform: uppercase; }
+  .project .about-this { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 8; overflow: hidden; }
+  .project .right { order: -1; width: min(100% - 24px, 520px); align-self: center; } .project .right h3, .count { display: none; }
+  .project .stack { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; } .stack li { font-size: 13.5px; font-weight: 600; line-height: 1.3; padding: 3px 9px; border-radius: 7px; background: rgb(18 40 44 / 0.86); color: var(--paper); } .stack li::before, .stack li::after { display: none; }
+  .deal { --gap: 10px; display: flex; gap: var(--gap); align-items: flex-end; padding: 0 calc(50% - var(--cw) / 2) 4px; }
+  .stop .deal > :is(ul, ol), .about .left, .about .left > p { display: contents; }
+  .deal [data-card] { flex: 0 0 var(--cw); padding: 13px 15px 14px; transform: translateX(calc(var(--u, 0) * (var(--cw) + var(--gap)) * -1)); line-height: 1.42; }
+  .deal [data-card], .contact .foot { max-height: 56svh; overflow-y: auto; touch-action: pan-y; } html { overscroll-behavior-x: none; } /* geser ke samping = pindah kartu, bukan "kembali" di browser */ .about .right[data-card] { max-height: none; overflow: visible; } /* kartu CV punya menu yang membuka ke luar kartu */
+  .city .deal h3 { font-size: 20px; line-height: 1.15; }
+  .skills li::before, .timeline li::before, .timeline li::after { display: none; } .skills li p { font-size: 15px; margin-top: 5px; line-height: 1.4; }
+  .skills li .set { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; } .set span { padding: 2px 8px; border-radius: 6px; background: #e8dcc0; font-size: 13.5px; } .set span:not(:last-child)::after { content: none; }
+  .timeline [data-card] { display: grid; grid-template-columns: 50px minmax(0, 1fr); column-gap: 13px; align-content: start; } .timeline li > * { grid-column: 2; }
+  .timeline .mark { grid-area: 1 / 1 / span 5; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 12px; background: var(--c); font-size: 22px; } .when, .timeline .place { font-size: 14.5px; } .timeline .story { font-size: 15px; }
+  .about .right { align-self: auto; } .about dl { gap: 6px; } .about dl > div { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 10px; } .about dt { font-size: 15px; } .about dd { margin: 0; line-height: 1.35; } .about .right .acts { margin-top: 10px; } .about .cv { flex: 1; } .about .cv > button { width: 100%; }
+  /* daftar project: deretan sampul yang bisa digeser */
+  .index .deal { align-items: stretch; --cover: 138px; overflow-x: auto; overscroll-behavior-x: contain; touch-action: pan-x pan-y; padding: 0 calc(50% - var(--cover) / 2) 8px; scrollbar-width: none; } .index .deal::-webkit-scrollbar { display: none; }
+  .index .deal li { flex: 0 0 var(--cover); padding: 0; background: none; box-shadow: none; }
+  .index li a { display: block; height: 100%; margin: 0; padding: 6px 6px 9px; border-radius: 10px; background: var(--c) !important; color: #fff; font-size: 14px; line-height: 1.2; opacity: 0.72; transition: opacity 0.2s; } .index li a.now { opacity: 1; box-shadow: 0 0 0 3px var(--paper) inset; }
+  .index img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-radius: 6px; margin-bottom: 6px; background: rgb(255 255 255 / 0.3); }
+  .contact .foot { grid-template-columns: 1fr 1fr; gap: 8px; width: min(100% - 24px, 520px); align-self: center; } .contact .foot li:first-child { grid-column: 1 / -1; } .contact .foot a { display: flex; align-items: center; background: var(--paper); box-shadow: 0 4px 0 #b9a982; } .contact .foot :is(a, button) { padding: 9px 14px; min-height: 46px; } .contact .foot b { font-size: 17px; } .contact .foot a span { display: none; }
+}
+/* ponsel miring: panggung di kiri, kartu di kanan */
+@media (min-aspect-ratio: 5/4) and (max-width: 860px) and (max-height: 640px), (min-aspect-ratio: 5/4) and (max-height: 519px) {
+  .stop { --cw: calc(50vw - 24px); }
+  .stop .sheet { inset: 62px 0 66px 50%; justify-content: flex-end; overflow-x: clip; }
+  :is(.head, .left > h2, .project .kind, .project .left > h2) { right: calc(50% + 12px); }
+  .city h1 { font-size: min(34px, 4.2vw); } .head h2, .left > h2 { font-size: 23px; } .project .left > h2 { font-size: 19px; } .roles, .head .lead { font-size: 14px; }
+  .deal { --gap: 40px; } .index .deal { --gap: 10px; } .project .stack { flex-wrap: nowrap; overflow: hidden; } .stack li { white-space: nowrap; }
+  .deal [data-card], .hero .foot, .project .left { padding: 10px 13px 11px; } .bar { padding-block: 5px; } .prev, .next, .where { height: 42px; min-height: 42px; }
+  .deal [data-card], .contact .foot { max-height: calc(100svh - 132px); }
+  .about dl { gap: 3px; } .about .right .acts { margin-top: 7px; } .deal { padding-bottom: 5px; }
+  .contact .foot :is(a, button) { min-height: 42px; padding: 7px 13px; }
+  @media (max-width: 720px) { .stop { font-size: 14px; } .project .acts :is(.brick, .ghost) { font-size: 14px; padding-inline: 5px; } .deal p, .deal .set span { font-size: 13.5px; } .project .stack { display: none; } .project .about-this { -webkit-line-clamp: 5; } }
 }
 @media (max-width: 560px) {
   .city header { padding: 6px 10px; gap: 4px; } .brand, .mode span:first-child { display: none; }
-  .city header nav { flex: 1; justify-content: space-between; } .city header nav a { padding: 11px 8px; font-size: 15px; }
-  .mode { padding: 8px 10px; } .mode::first-letter { text-transform: uppercase; }
+  .city header nav { flex: 1; justify-content: space-between; } .city header nav a { padding: 11px 5px; font-size: 14px; }
+  .mode { padding: 8px 9px; font-size: 14px; } .mode::first-letter { text-transform: uppercase; }
 }
-@media (min-width: 861px) and (max-width: 1420px) { .paint span { display: none; } .map { width: 42vw; } }
-@media (min-width: 861px) and (max-width: 1240px) { .left .acts :is(.ghost, .brick) { padding: 9px 14px; min-height: 42px; } body { font-size: 16px; } .map { width: 38vw; } .find kbd { display: none; } .hint { font-size: 14px; max-width: 14em; } }
-@media (min-width: 861px) and (max-height: 740px) { body { font-size: 15.5px; } .sheet { padding-top: 66px; padding-bottom: 68px; } .bar { bottom: 10px; } .hint { bottom: 12px; } .prev, .next { width: 42px; height: 42px; } .about { --col: 27vw; } .about .about-this { font-size: 14px; line-height: 1.35; margin-top: 8px; } .about-this { margin-top: 10px; line-height: 1.42; } .skills li p { font-size: 15px; } .hero .lead { font-size: 16px; } .roles { font-size: 17px; margin-top: 4px; } .city h1 { font-size: clamp(38px, 4.4vw, 58px); } }
+@media (min-width: 861px) and (min-height: 520px) and (max-width: 1420px) { .paint span { display: none; } .map { width: 42vw; } }
+@media (min-width: 861px) and (min-height: 520px) and (max-width: 1240px) { .left .acts :is(.ghost, .brick) { padding: 9px 14px; min-height: 42px; } body { font-size: 16px; } .map { width: 38vw; } .find kbd { display: none; } .hint { font-size: 14px; max-width: 14em; } }
+@media (min-width: 861px) and (min-height: 520px) and (max-height: 740px) { body { font-size: 15.5px; } .sheet { padding-top: 66px; padding-bottom: 68px; } .bar { bottom: 10px; } .hint { bottom: 12px; } .prev, .next { width: 42px; height: 42px; } .about { --col: 27vw; } .about .about-this { font-size: 14px; line-height: 1.35; margin-top: 8px; } .about-this { margin-top: 10px; line-height: 1.42; } .skills li p { font-size: 15px; } .timeline .story { font-size: 14px; -webkit-line-clamp: 2 !important; } .timeline :is(.when, .place) { font-size: 14.5px; } .hero .lead { font-size: 16px; } .roles { font-size: 17px; margin-top: 4px; } .city h1 { font-size: clamp(38px, 4.4vw, 58px); } }

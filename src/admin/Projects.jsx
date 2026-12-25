@@ -1,5 +1,5 @@
 import { lazy, Suspense, useMemo, useState } from "react";
-import { HiArrowDown, HiArrowLeft, HiArrowUp, HiMenu } from "react-icons/hi";
+import { HiArrowLeft, HiArrowRight, HiOutlineSwitchHorizontal } from "react-icons/hi";
 import { PROJECT, slugOf } from "../../server/schema.js";
 import { distance, projectColors } from "../shared/colors";
 import { brief } from "../shared/text";
@@ -37,15 +37,15 @@ export function ProjectList({ projects, onChange, errors }) {
             key={p.id} className={`${held === n ? "held" : ""}${over === n && held !== n ? (held > n ? " above" : " below") : ""}${Object.keys(errors).some((k) => k.startsWith(`projects.${n}.`) || k === `projects.${n}`) ? " wrong" : ""}`}
             draggable={held === n} onDragStart={(e) => { e.dataTransfer.effectAllowed = "move"; }} onDragOver={(e) => { if (held !== null) { e.preventDefault(); setOver(n); } }} onDrop={(e) => { e.preventDefault(); drop(); }} onDragEnd={() => { setHeld(null); setOver(null); }}
           >
-            <span className="grip" aria-hidden="true" onPointerDown={() => setHeld(n)} onPointerUp={() => setHeld(null)}><HiMenu /></span>
-            <a href={`#/project/${p.id}`}>
-              <span className="cover" style={{ "--c": colors[n] }}>{p.image && <img src={asset(p.image)} alt="" loading="lazy" />}</span>
+            <span className="grip" aria-hidden="true" title="Seret untuk memindahkan" onPointerDown={() => setHeld(n)} onPointerUp={() => setHeld(null)}><HiOutlineSwitchHorizontal /></span>
+            <a href={`#/project/${p.id}`} style={{ "--c": colors[n] }}>
+              <span className="jacket"><i className="vinyl" /><span>{p.image ? <img src={asset(p.image)} alt="" loading="lazy" /> : "Belum ada gambar"}</span></span>
               <span className="what"><b>{brief(p.title) || "Tanpa judul"}</b><span>{[p.category, p.highlight].filter(Boolean).join(", ") || "Belum lengkap"}</span></span>
             </a>
             <label className="switch"><input type="checkbox" role="switch" checked={p.kota !== false} onChange={(e) => onChange(projects.map((x, i) => (i === n ? { ...x, kota: e.target.checked ? undefined : false } : x)))} /><i /><span>Di kota<span className="sr">: {brief(p.title)}</span></span></label>
             <span className="row-move">
-              <button type="button" className="icon" disabled={!n} aria-label={`Naikkan ${brief(p.title)}`} onClick={() => onChange(move(projects, n, n - 1))}><HiArrowUp /></button>
-              <button type="button" className="icon" disabled={n === projects.length - 1} aria-label={`Turunkan ${brief(p.title)}`} onClick={() => onChange(move(projects, n, n + 1))}><HiArrowDown /></button>
+              <button type="button" className="icon" disabled={!n} aria-label={`Majukan ${brief(p.title)}`} onClick={() => onChange(move(projects, n, n - 1))}><HiArrowLeft /></button>
+              <button type="button" className="icon" disabled={n === projects.length - 1} aria-label={`Mundurkan ${brief(p.title)}`} onClick={() => onChange(move(projects, n, n + 1))}><HiArrowRight /></button>
             </span>
           </li>
         ))}
@@ -64,7 +64,7 @@ export function ProjectEditor({ site, id, onChange, onDelete }) {
       <a className="back" href="#/project"><HiArrowLeft /> Semua project</a>
       <h1>{brief(p.title) || "Tanpa judul"}</h1>
       <div className="split">
-        <div className="form">
+        <div className="form card">
           <Fields fields={{ kota, ...TEXT }} at={`projects.${n}`} value={p} onChange={set} name={p.id} options={{ category: [...new Set(site.projects.map((x) => x.category).filter(Boolean))] }} />
           <button type="button" className="link danger" disabled={site.projects.length < 2} onClick={() => onDelete(p, n)}>Hapus project ini</button>
         </div>

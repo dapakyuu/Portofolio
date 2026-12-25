@@ -1,8 +1,6 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useState } from "react";
 import LightView from "./light/LightView";
 
-const CityView = lazy(() => import("./city/CityView"));
-
 const KEY = "tampilan";
 const saved = () => {
   try {
@@ -11,6 +9,12 @@ const saved = () => {
     return null; // penyimpanan diblokir: pilihan berlaku sampai halaman ditutup
   }
 };
+
+/** Berkas 3D diminta sejak awal, bersamaan dengan isi situs, kecuali pengunjung memakai tampilan ringan. */
+const load = () => import("./city/CityView");
+const early = saved() === "ringan" ? null : load();
+early?.catch(() => {}); // kegagalannya ditangani Guard
+const CityView = lazy(() => early ?? load());
 
 /** Berkas tampilan 3D gagal diunduh atau galat: pindah ke tampilan ringan, bukan layar kosong. */
 class Guard extends Component {
@@ -42,6 +46,7 @@ export default function App() {
     setLight(next);
     setFocus(id);
     if (!next) setOpened(true);
+    if (!next && !document.documentElement.classList.contains("ready")) window.splash?.open("Memuat miniatur kota");
     window.scrollTo(0, 0);
   }, []);
   const onFail = useCallback(() => setBroken(true), []);
@@ -49,14 +54,16 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.classList.toggle("flat", flat);
+    if (flat) window.splash?.done();
   }, [flat]);
+  useEffect(() => window.splash?.onLight(() => change(true)), [change]);
 
   return (
     <>
       {flat && <LightView focus={focus} onOpen3d={broken ? null : () => change(false)} />}
       {opened && !broken && (
         <Guard onFail={onFail}>
-          <Suspense fallback={!flat && <p className="loading">Menyiapkan miniatur kota</p>}>
+          <Suspense fallback={null}>
             <CityView active={!flat} onLight={(id) => change(true, id)} onFail={onFail} />
           </Suspense>
         </Guard>

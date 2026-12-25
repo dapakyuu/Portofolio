@@ -16,13 +16,16 @@ export default function ContentProvider({ children }) {
 
   const load = useCallback(async () => {
     setFailed(false);
+    window.splash?.open("Memuat isi"); // hanya berpengaruh saat mencoba lagi
     try {
       const res = await fetch(CONTENT_URL);
       if (!res.ok) throw new Error(`Konten gagal dimuat (HTTP ${res.status})`);
       setContent(await res.json());
+      window.splash?.to(30, 60, "Memuat miniatur kota");
     } catch (err) {
       console.error(err);
       setFailed(true);
+      window.splash?.done(); // pesan galatnya ada di bawah layar pembuka
     }
   }, []);
 

@@ -11,6 +11,8 @@ const tags = field("tags", { most: 30, max: 60 });
 const lines = field("lines", { most: 12, max: 1500 });
 const list = (label, one, fields, o) => ({ type: "list", label, one, fields, most: 100, ...o });
 const need = { required: true };
+/** Tanggal "2025" atau "2025-08": bulan boleh tidak diketahui. */
+const month = field("month");
 
 export const PROJECT = {
   title: text("Judul", { ...need, max: 120, hint: "Bagian sebelum tanda pisah “ — ” dipakai sebagai nama pendek." }),
@@ -31,6 +33,7 @@ export const PROJECT = {
 export const SECTIONS = {
   hero: { label: "Pembuka", fields: { intro: long("Kalimat pembuka", { ...need, max: 400 }) } },
   skills: { label: "Keahlian", fields: { title: text("Judul", need), subtitle: long("Keterangan", { max: 300, hint: "Hanya tampil di tampilan ringan." }) } },
+  timeline: { label: "Riwayat hidup", fallback: { title: "Riwayat hidup" }, fields: { title: text("Judul", need), subtitle: long("Keterangan", { max: 300 }) } },
   projects: { label: "Project", fields: { title: text("Judul", need), subtitle: long("Keterangan", { max: 300 }), categoryOrder: tags("Urutan kategori", { hint: "Untuk saringan di tampilan ringan. Kategori lain menyusul di belakang." }) } },
   about: { label: "Tentang", fields: { title: text("Judul", need) } },
   contact: { label: "Kontak", fields: { title: text("Judul", need), subtitle: long("Keterangan", { max: 300 }) } },
@@ -51,6 +54,15 @@ export const PROFILE = {
 };
 
 export const SKILL = { title: text("Nama", { ...need, max: 60 }), description: long("Uraian", { ...need, max: 400 }), tools: tags("Alat", { hint: "Tekan Enter setelah tiap nama." }) };
+/** Satu kejadian di riwayat hidup. Urutan tampilnya dihitung dari tanggal mulai. */
+export const STEP = {
+  kind: { type: "choice", label: "Jenis", options: { pendidikan: "Pendidikan", pekerjaan: "Pekerjaan", pencapaian: "Pencapaian" }, required: true },
+  title: text("Judul", { ...need, max: 80 }),
+  place: text("Tempat", { max: 100 }),
+  start: month("Tanggal mulai", need),
+  end: month("Tanggal selesai", { hint: "Kosongkan bila masih berlangsung." }),
+  story: long("Cerita singkat", { max: 300 }),
+};
 export const LINK = { label: text("Nama", { ...need, max: 40 }), href: url("Alamat", need), note: text("Keterangan", { max: 80 }) };
 
 const SITE = {
@@ -58,11 +70,12 @@ const SITE = {
   links: list("Tautan", "tautan", LINK, { ids: true, most: 12 }),
   sections: { type: "object", label: "Teks halaman", fields: Object.fromEntries(Object.entries(SECTIONS).map(([k, s]) => [k, { type: "object", ...s }])) },
   skills: list("Keahlian", "keahlian", SKILL, { ids: true, min: 1, most: 12 }),
+  timeline: list("Riwayat hidup", "riwayat", STEP, { ids: true, most: 24, verify: (e) => (e.kind !== "pencapaian" && e.end && e.end.slice(0, e.start.length) < e.start.slice(0, e.end.length) ? ["end", "Tanggal selesai tidak boleh sebelum tanggal mulai."] : null) }),
   projects: list("Project", "project", PROJECT, { ids: true, min: 1, most: 120 }),
 };
 
 /** Id yang sudah dipakai bagian halaman dan bangunan bawaan kota, jadi tidak boleh menjadi id project. */
-const RESERVED = /^(beranda|keahlian|project|tentang|kontak|rumah|alun|pos|peti|foto|root|taman\d*|r-.*|jump-.*)$/;
+const RESERVED = /^(beranda|keahlian|project|riwayat|tentang|kontak|rumah|alun|pos|peti|foto|root|taman\d*|r-.*|jump-.*)$/;
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 /** Membuat id dari judul, dan menambah angka bila sudah dipakai. */
@@ -114,6 +127,8 @@ export function check(site) {
     url: (f, v, at) => { const s = string(f, v, at); return s && !contact(s) ? bad(at, `${f.label} harus alamat lengkap, misalnya https://…`) : s; },
     image: (f, v, at) => { const s = string(f, v, at); return s && !local(s, "webp|png|jpe?g|svg") ? bad(at, `${f.label} harus diunggah lewat halaman ini.`) : s; },
     pdf: (f, v, at) => { const s = string(f, v, at); return s && !local(s, "pdf") ? bad(at, `${f.label} harus diunggah lewat halaman ini.`) : s; },
+    choice: (f, v, at) => (typeof v === "string" && Object.hasOwn(f.options, v) ? v : bad(at, `${f.label} belum dipilih.`)),
+    month: (f, v, at) => { const s = string({ ...f, max: 7 }, v, at); return s && !/^(19|20)\d\d(-(0[1-9]|1[0-2]))?$/.test(s) ? bad(at, `${f.label} harus berisi tahun, misalnya 2025.`) : s; },
     color: (f, v, at) => (v ? (/^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : bad(at, "Warna harus seperti #2f6fd0.")) : undefined),
     slug: (f, v, at) => (v ? (typeof v === "string" && v.length <= 40 && SLUG.test(v) ? v : bad(at, `${f.label} tidak dikenal.`)) : undefined),
     bool: (f, v) => (v === false ? false : undefined), // hanya "tidak" yang disimpan; bawaannya "ya"
@@ -129,7 +144,7 @@ export function check(site) {
       if (typeof v !== "object" || v === null || Array.isArray(v)) return bad(at, `${f.label} tidak ada.`);
       const out = {};
       for (const [k, g] of Object.entries(f.fields)) {
-        const r = TYPES[g.type](g, v[k], at ? `${at}.${k}` : k);
+        const r = TYPES[g.type](g, v[k] ?? g.fallback, at ? `${at}.${k}` : k);
         if (r !== undefined) out[k] = r;
       }
       return out;
@@ -147,6 +162,7 @@ export function check(site) {
         if (typeof id !== "string" || id.length > 80 || !SLUG.test(id) || (at === "projects" && RESERVED.test(id))) return bad(here, `Id ${f.one} tidak bisa dipakai.`);
         if (seen.has(id)) return bad(here, `Ada dua ${f.one} dengan id ${id}.`);
         seen.add(id);
+        const wrong = out.start && f.verify?.(out); if (wrong) bad(`${here}.${wrong[0]}`, wrong[1]);
         return { id, ...out };
       });
     },

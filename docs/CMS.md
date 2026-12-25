@@ -26,11 +26,16 @@ sesi lama langsung berakhir.
 1. Ubah isian. Drafnya tersimpan di browser, jadi aman bila halaman tertutup.
 2. Klik **Terbitkan**. Situs langsung berubah, tanpa push dan tanpa build.
 
-Gambar dikecilkan dan diubah ke WebP otomatis. Versi sebelumnya tersimpan di **Riwayat** (40 versi
+Gambar dikecilkan dan diubah ke WebP otomatis. Versi sebelumnya tersimpan di **Versi lama** (40 versi
 terakhir) dan bisa dimuat kembali.
 
 Miniatur project baru dibuat otomatis dari kategori dan teknologinya; bentuk, hiasan, dan warnanya bisa
 dipilih sendiri di samping formulir.
+
+**Riwayat hidup** berisi pendidikan, pekerjaan, dan pencapaian. Urutannya mengikuti tanggal mulai, jadi
+boleh diisi dari mana saja. Bulan boleh dikosongkan; tanpa bulan, kejadian dianggap terjadi di awal
+tahun. Tanggal selesai yang kosong ditulis "sekarang". Selama daftarnya kosong, bagian ini tidak tampil
+di situs. Paling banyak 24 kejadian.
 
 ## Isi lokal dan isi yang tayang terpisah
 

@@ -1,5 +1,6 @@
 import { createContext, useContext, useId, useRef, useState } from "react";
 import { HiArrowDown, HiArrowUp, HiX } from "react-icons/hi";
+import { MONTHS } from "../shared/timeline";
 import { api, asset, shrink } from "./api";
 
 /** Pesan kesalahan per kolom, kuncinya alamat kolom seperti "projects.0.title". */
@@ -57,6 +58,17 @@ function Lines({ f, id, value = [], onChange }) {
   );
 }
 
+/** Bulan dan tahun; bulannya boleh dikosongkan. */
+function Month({ f, id, value = "", bad, onChange }) {
+  const [y, m = ""] = value.split("-"), set = (year, month) => onChange(month ? `${year}-${month}` : year);
+  return (
+    <div className="month">
+      <select aria-label={`${f.label}, bulan`} value={m} onChange={(e) => set(y, e.target.value)}><option value="">Tanpa bulan</option>{MONTHS.map((name, n) => <option key={name} value={String(n + 1).padStart(2, "0")}>{name}</option>)}</select>
+      <input id={id} type="text" inputMode="numeric" maxLength={4} placeholder="Tahun" aria-invalid={bad} aria-describedby={`${id}-note`} value={y} onChange={(e) => set(e.target.value.replace(/\D/g, ""), m)} />
+    </div>
+  );
+}
+
 /** Gambar dan PDF: langsung diunggah saat dipilih, tetapi baru tayang setelah diterbitkan. */
 function Upload({ f, id, value, onChange, name }) {
   const pdf = f.type === "pdf", input = useRef(null);
@@ -88,12 +100,12 @@ function Upload({ f, id, value, onChange, name }) {
 }
 
 /** Daftar berisi beberapa kolom, seperti tautan, keahlian, dan CV. */
-export function List({ f, at, value = [], onChange, make = () => ({}), onRow }) {
+export function List({ f, at, value = [], onChange, make = () => ({}), onRow, art }) {
   return (
     <div className="rows">
       {value.map((row, n) => (
         <fieldset key={row.id && !row.fresh ? row.id : n}>
-          <legend>{f.one} {n + 1}</legend>
+          <legend>{art?.(row)}<span>{row.title || row.label || `${f.one} ${n + 1}`}</span></legend>
           <div className="row-move">
             <button type="button" className="icon" disabled={!n} aria-label={`Naikkan ${f.one} ${n + 1}`} onClick={() => onChange(move(value, n, n - 1))}><HiArrowUp /></button>
             <button type="button" className="icon" disabled={n === value.length - 1} aria-label={`Turunkan ${f.one} ${n + 1}`} onClick={() => onChange(move(value, n, n + 1))}><HiArrowDown /></button>
@@ -113,11 +125,17 @@ function Field({ f, at, value, onChange, options, name }) {
   if (f.type === "bool") return (
     <div className="f f-bool"><label><input type="checkbox" role="switch" checked={value !== false} onChange={(e) => onChange(e.target.checked ? undefined : false)} /><i />{f.label}</label></div>
   );
+  if (f.type === "choice") return (
+    <Shell f={f} at={at}>
+      <div className="picks" role="group" aria-label={f.label}>{Object.entries(f.options).map(([k, name]) => <button key={k} type="button" aria-pressed={value === k} onClick={() => onChange(k)}>{name}</button>)}</div>
+    </Shell>
+  );
   const common = { id, value: value ?? "", maxLength: f.max, "aria-invalid": bad, "aria-describedby": note, onChange: (e) => onChange(e.target.value) };
   return (
     <Shell f={f} at={at} id={id}>
       {f.type === "tags" ? <Tags f={f} id={id} value={value} onChange={onChange} />
         : f.type === "lines" ? <Lines f={f} id={id} value={value} onChange={onChange} />
+        : f.type === "month" ? <Month f={f} id={id} value={value} bad={bad} onChange={onChange} />
         : f.type === "image" || f.type === "pdf" ? <Upload f={f} id={id} value={value} onChange={onChange} name={name} />
         : f.type === "long" ? <textarea rows={f.max > 400 ? 5 : 3} {...common} />
         : <input type={f.type === "url" ? "url" : "text"} placeholder={f.type === "url" ? "https://" : undefined} list={options && `${id}-list`} {...common} />}

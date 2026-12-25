@@ -1,13 +1,26 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { FaGithub, FaInstagram, FaLink, FaLinkedin, FaWhatsapp } from "react-icons/fa";
+import { HiClock, HiCollection, HiDocumentText, HiExternalLink, HiFlag, HiHome, HiLogout, HiMail, HiPuzzle, HiUser } from "react-icons/hi";
 import { check, LINK, PROFILE, SECTIONS, SKILL, slugOf } from "../../server/schema.js";
-import { api } from "./api";
+import { api, asset } from "./api";
 import Fields, { apply, Errors, List } from "./Fields";
+import { kitOf } from "../shared/kits";
+import { changes } from "./changes";
+import Home from "./Home";
+import Life from "./Life";
 import { ProjectEditor, ProjectList } from "./Projects";
 
-const MENU = [["project", "Project"], ["keahlian", "Keahlian"], ["profil", "Profil dan CV"], ["teks", "Teks halaman"], ["tautan", "Kontak"], ["riwayat", "Riwayat"]];
+const MENU = [
+  ["beranda", "Beranda", HiHome], ["project", "Project", HiCollection], ["riwayat", "Riwayat hidup", HiFlag], ["keahlian", "Keahlian", HiPuzzle],
+  ["profil", "Profil dan CV", HiUser], ["teks", "Teks halaman", HiDocumentText], ["tautan", "Kontak", HiMail], ["versi", "Versi lama", HiClock],
+];
+const { cv, summary, photo, name, title, roles, ...SCHOOL } = PROFILE;
+const PROFILE_PARTS = [["Kartu nama", { photo, name, title, roles }], ["Pendidikan dan status", SCHOOL], ["Cerita", { summary }], ["CV", { cv }]];
+const ICONS = { whatsapp: FaWhatsapp, linkedin: FaLinkedin, instagram: FaInstagram, github: FaGithub };
 /** Halaman tempat sebuah kolom diisi, untuk melompat ke isian yang salah. */
-const PAGE_OF = { projects: "project", skills: "keahlian", profile: "profil", sections: "teks", links: "tautan" };
+const PAGE_OF = { projects: "project", timeline: "riwayat", skills: "keahlian", profile: "profil", sections: "teks", links: "tautan" };
 const DRAFT = "cms-draf", when = new Intl.DateTimeFormat("id-ID", { dateStyle: "long", timeStyle: "short" });
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 const store = {
   get() { try { return JSON.parse(localStorage.getItem(DRAFT)); } catch { return null; } },
   set(v) { try { if (v) localStorage.setItem(DRAFT, JSON.stringify(v)); else localStorage.removeItem(DRAFT); } catch { /* penyimpanan diblokir: draf hilang bila halaman ditutup */ } },
@@ -15,7 +28,8 @@ const store = {
 const useRoute = () => {
   const read = () => decodeURI(location.hash).replace(/^#\/?/, "").split("/"), [route, setRoute] = useState(read);
   useEffect(() => {
-    const on = () => { setRoute(read()); scrollTo(0, 0); };
+    let was = read()[0];
+    const on = () => { const next = read(); setRoute(next); if (next[0] !== was || next[0] === "project") scrollTo(0, 0); was = next[0]; };
     addEventListener("hashchange", on);
     return () => removeEventListener("hashchange", on);
   }, []);
@@ -23,20 +37,26 @@ const useRoute = () => {
 };
 
 function SignIn({ ready, onDone, again }) {
-  const [sandi, setSandi] = useState(""), [state, setState] = useState("");
+  const [sandi, setSandi] = useState(""), [state, setState] = useState(""), [play, setPlay] = useState(false);
   const submit = async (e) => {
     e.preventDefault();
     setState("Memeriksa…");
+    setPlay(true);
     try {
       await api.signIn(sandi);
-      onDone();
+      if ((await onDone()) === false) throw new Error("Browser tidak menyimpan sesi masuk. Izinkan cookie untuk situs ini, lalu coba lagi.");
     } catch (err) {
+      setPlay(false);
       setSandi("");
       setState(err.message);
     }
   };
   return (
     <main className="door">
+      <img className="door-town" src="../assets/ringan/kota-kecil.webp" width="760" height="501" alt="" />
+      <section className={play ? "case play" : "case"}>
+      <i className="vinyl" aria-hidden="true" />
+      <div className="case-face">
       <h1>Kelola portofolio</h1>
       {ready ? (
         <form onSubmit={submit}>
@@ -56,6 +76,8 @@ function SignIn({ ready, onDone, again }) {
         </div>
       )}
       <a href="../">Kembali ke situs</a>
+      </div>
+      </section>
     </main>
   );
 }
@@ -66,10 +88,10 @@ function History({ onLoad }) {
   useEffect(load, [load]);
   return (
     <>
-      <h1>Riwayat</h1>
+      <h1>Versi lama</h1>
       <p className="lead">Setiap kali kamu menerbitkan, versi sebelumnya disimpan di sini. Yang disimpan 40 versi terakhir.</p>
       {error && <p className="f-error">{error} <button type="button" className="link" onClick={load}>Coba lagi</button></p>}
-      {!list && !error && <p>Memuat riwayat…</p>}
+      {!list && !error && <p>Memuat daftar versi…</p>}
       {list?.length === 0 && <p>Belum ada versi lama. Versi pertama muncul setelah kamu menerbitkan perubahan.</p>}
       {list?.length > 0 && (
         <ul className="past">
@@ -86,6 +108,7 @@ export default function Admin() {
   const [errors, setErrors] = useState({}), [busy, setBusy] = useState(false), [toast, setToast] = useState(null), [stale, setStale] = useState(false);
   const [page, id] = useRoute(), timer = useRef(0);
   const dirty = useMemo(() => !!site && JSON.stringify(site) !== JSON.stringify(base.content), [site, base]);
+  const diff = useMemo(() => (dirty ? changes(base.content, site) : []), [site, base, dirty]);
 
   const say = useCallback((text, action) => {
     clearTimeout(timer.current);
@@ -93,18 +116,28 @@ export default function Admin() {
     timer.current = setTimeout(() => setToast(null), action ? 9000 : 6000);
   }, []);
   const enter = useCallback(async () => {
+    if (!site) window.splash?.open("Membuka dashboard"); // sudah terbuka saat halaman baru dimuat; dibuka lagi setelah sandi diterima
+    const since = performance.now();
     try {
       const s = await api.session();
       if (s.masuk && !site) {
+        window.splash?.to(45, 80, "Memuat isi situs");
         const fresh = await api.read(), draft = store.get();
         const clash = draft && draft.rev !== fresh.rev && JSON.stringify(draft.content) !== JSON.stringify(fresh.content);
         setBase(clash ? { ...fresh, rev: draft.rev } : fresh);
         setSite(clash || draft?.rev === fresh.rev ? draft.content : fresh.content);
         setStale(!!clash);
+        window.splash?.to(80, 97, "Menata dashboard");
+        const covers = [...fresh.content.projects.slice(0, 6).map((p) => p.image).filter(Boolean).map(asset), "../assets/ringan/kota-kecil.webp", "../assets/ringan/kayu.webp"];
+        await Promise.race([Promise.all(covers.map((src) => { const im = new Image(); im.src = src; return im.decode().catch(() => {}); })), pause(4000)]);
+        await pause(900 - (performance.now() - since)); // terlalu sekejap malah terlihat seperti kedipan
       }
       setDoor(s);
+      return s.masuk;
     } catch (e) {
       setDoor({ error: e.message });
+    } finally {
+      window.splash?.done();
     }
   }, [site, say]);
   useEffect(() => { enter(); }, []); // eslint-disable-line
@@ -115,10 +148,12 @@ export default function Admin() {
   const wrong = Object.keys(errors).length > 0;
   useEffect(() => { if (wrong) setErrors(Object.fromEntries(check(site).errors.map((e) => [e.at, e.message]))); }, [site]); // eslint-disable-line
 
+  useEffect(() => { document.querySelector("aside [aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" }); }, [page, door]); // menu di ponsel bisa digeser
+
   const point = (list) => {
     setErrors(Object.fromEntries(list.map((e) => [e.at, e.message])));
     const [part, n] = list[0].at.split(".");
-    location.hash = `#/${PAGE_OF[part] ?? "project"}${part === "projects" && n !== undefined ? `/${site.projects[n].id}` : ""}`;
+    location.hash = `#/${PAGE_OF[part] ?? "project"}${["projects", "timeline"].includes(part) && n !== undefined ? `/${site[part][n].id}` : ""}`;
     setTimeout(() => document.querySelector(`[data-at="${CSS.escape(list[0].at)}"]`)?.scrollIntoView({ block: "center" }), 80);
     say(list.length > 1 ? `Ada ${list.length} isian yang perlu diperbaiki.` : list[0].message);
   };
@@ -141,50 +176,52 @@ export default function Admin() {
     }
   };
   const discard = () => { const old = site; setSite(base.content); setErrors({}); say("Perubahan dibuang.", { label: "Urungkan", run: () => setSite(old) }); };
-  const remove = (p, n) => {
-    setSite((s) => ({ ...s, projects: s.projects.filter((x) => x.id !== p.id) }));
-    location.hash = "#/project";
-    say(`${p.title || "Project"} dihapus dari draf.`, { label: "Urungkan", run: () => setSite((s) => ({ ...s, projects: s.projects.toSpliced(n, 0, p) })) });
+  const remove = (key) => (p, n) => {
+    setSite((s) => ({ ...s, [key]: s[key].filter((x) => x.id !== p.id) }));
+    location.hash = `#/${PAGE_OF[key]}`;
+    say(`${p.title || (key === "projects" ? "Project" : "Riwayat")} dihapus dari draf.`, { label: "Urungkan", run: () => setSite((s) => ({ ...s, [key]: s[key].toSpliced(n, 0, p) })) });
   };
 
   if (!door) return <main className="door" aria-busy="true" />;
-  if (door.error) return <main className="door"><h1>Kelola portofolio</h1><p>{door.error}</p><button type="button" className="brick" onClick={enter}>Coba lagi</button></main>;
+  if (door.error) return <main className="door"><section className="case"><i className="vinyl" aria-hidden="true" /><div className="case-face"><h1>Kelola portofolio</h1><p>{door.error}</p><button type="button" className="brick" onClick={enter}>Coba lagi</button></div></section></main>;
   if (!door.masuk || !site) return <SignIn ready={door.siap} again={door.again} onDone={enter} />;
 
-  const known = new Set(base.content.links.map((l) => l.id)), spot = MENU.some(([k]) => k === page) ? page : "project";
+  const known = new Set(base.content.links.map((l) => l.id)), spot = MENU.some(([k]) => k === page) ? page : "beranda", edited = new Set(diff.map((d) => d.page));
   /** Id tautan menentukan ikonnya di tampilan ringan, jadi tautan baru mengikuti namanya. */
   const named = (next, old) => (known.has(old.id) ? next : { ...next, id: slugOf(next.label ?? "tautan", site.links.filter((l) => l !== old).map((l) => l.id)) });
   return (
     <Errors.Provider value={errors}>
       <div className="desk">
         <aside>
-          <p className="brand">Kelola portofolio</p>
-          <nav aria-label="Menu">{MENU.map(([k, name]) => <a key={k} href={`#/${k}`} aria-current={spot === k ? "page" : undefined}>{name}</a>)}</nav>
-          <div className="aside-end"><a href="../" target="_blank" rel="noopener">Lihat situs</a><button type="button" onClick={() => api.signOut().finally(() => location.reload())}>Keluar</button></div>
+          <p className="brand"><i className="vinyl" aria-hidden="true" />Kelola portofolio</p>
+          <nav aria-label="Menu">{MENU.map(([k, label, Icon]) => <a key={k} href={`#/${k}`} aria-current={spot === k ? "page" : undefined}><Icon aria-hidden="true" />{label}{edited.has(k) && <em title="Ada perubahan yang belum terbit"><span className="sr">, ada perubahan yang belum terbit</span></em>}</a>)}</nav>
+          <div className="aside-end"><a href="../" target="_blank" rel="noopener"><HiExternalLink aria-hidden="true" />Lihat situs</a><button type="button" onClick={() => api.signOut().finally(() => location.reload())}><HiLogout aria-hidden="true" />Keluar</button></div>
         </aside>
         <div className="work">
           <div className="publish">
-            <p role="status">{busy ? "Menerbitkan…" : stale ? "Situs sudah diubah dari jendela atau perangkat lain sejak draf ini dibuat. Versi yang ditimpa tetap ada di Riwayat." : dirty ? "Ada perubahan yang belum terbit. Drafnya tersimpan di browser ini." : "Semua perubahan sudah tayang."}</p>
+            <p role="status">{busy ? "Menerbitkan…" : stale ? "Situs sudah diubah dari jendela atau perangkat lain sejak draf ini dibuat. Versi yang ditimpa tetap ada di Versi lama." : dirty ? "Ada perubahan yang belum terbit. Drafnya tersimpan di browser ini." : "Semua perubahan sudah tayang."}</p>
             {stale && <button type="button" className="ghost" onClick={() => { store.set(null); location.reload(); }} disabled={busy}>Buang draf ini</button>}
             {dirty && !stale && <button type="button" className="ghost" onClick={discard} disabled={busy}>Buang perubahan</button>}
             <button type="button" className="brick" onClick={() => publish(stale)} disabled={!dirty || busy}>{stale ? "Timpa dengan draf ini" : "Terbitkan"}</button>
           </div>
-          <main>
-            {spot === "project" && (id ? <ProjectEditor site={site} id={id} onChange={set("projects")} onDelete={remove} /> : <ProjectList projects={site.projects} onChange={set("projects")} errors={errors} />)}
+          <main className={`page-${spot}`}>
+            {spot === "beranda" && <Home site={site} diff={diff} />}
+            {spot === "riwayat" && <Life list={site.timeline ?? []} open={id} onChange={(v) => set("timeline")((now) => apply(v, now ?? []))} onDelete={remove("timeline")} />}
+            {spot === "project" && (id ? <ProjectEditor site={site} id={id} onChange={set("projects")} onDelete={remove("projects")} /> : <ProjectList projects={site.projects} onChange={set("projects")} errors={errors} />)}
             {spot === "keahlian" && (
               <><h1>Keahlian</h1><p className="lead">Menjadi kotak-kotak di meja. Isi kotak dipilih dari namanya: web, AI, mobile, atau game.</p>
-                <List f={{ one: "keahlian", fields: SKILL, min: 1, most: 12 }} at="skills" value={site.skills} onChange={set("skills")} make={() => ({ id: slugOf("keahlian", site.skills.map((s) => s.id)), tools: [] })} /></>
+                <List f={{ one: "keahlian", fields: SKILL, min: 1, most: 12 }} at="skills" value={site.skills} onChange={set("skills")} art={(s) => <img src={`../assets/ringan/keahlian-${kitOf(s.title ?? "")}.webp`} alt="" />} make={() => ({ id: slugOf("keahlian", site.skills.map((s) => s.id)), tools: [] })} /></>
             )}
-            {spot === "profil" && <><h1>Profil dan CV</h1><Fields fields={PROFILE} at="profile" value={site.profile} onChange={set("profile")} /></>}
+            {spot === "profil" && <><h1>Profil dan CV</h1>{PROFILE_PARTS.map(([label, fields]) => <section key={label} className="part card"><h2>{label}</h2><Fields fields={fields} at="profile" value={site.profile} onChange={set("profile")} /></section>)}</>}
             {spot === "teks" && (
               <><h1>Teks halaman</h1>
-                {Object.entries(SECTIONS).map(([k, s]) => <section key={k} className="part"><h2>{s.label}</h2><Fields fields={s.fields} at={`sections.${k}`} value={site.sections[k]} onChange={(v) => set("sections")((now) => ({ ...now, [k]: apply(v, now[k]) }))} /></section>)}</>
+                {Object.entries(SECTIONS).map(([k, s]) => <section key={k} className="part card"><h2>{s.label}</h2><Fields fields={s.fields} at={`sections.${k}`} value={site.sections[k] ?? s.fallback ?? {}} onChange={(v) => set("sections")((now) => ({ ...now, [k]: apply(v, now[k] ?? s.fallback ?? {}) }))} /></section>)}</>
             )}
             {spot === "tautan" && (
               <><h1>Kontak</h1><p className="lead">Tautan di bagian Kontak. Yang bernama WhatsApp juga ditawarkan saat formulir pesan gagal terkirim.</p>
-                <List f={{ one: "tautan", fields: LINK, most: 12 }} at="links" value={site.links} onChange={set("links")} onRow={named} make={() => ({ id: slugOf("tautan", site.links.map((l) => l.id)), fresh: true })} /></>
+                <List f={{ one: "tautan", fields: LINK, most: 12 }} at="links" value={site.links} onChange={set("links")} onRow={named} art={(l) => { const Icon = ICONS[l.id] ?? FaLink; return <Icon />; }} make={() => ({ id: slugOf("tautan", site.links.map((l) => l.id)), fresh: true })} /></>
             )}
-            {spot === "riwayat" && <History onLoad={(content, until) => { const old = site; setSite(content); setErrors({}); location.hash = "#/project"; say(`Versi ${when.format(until)} dimuat ke editor. Terbitkan bila sudah cocok.`, { label: "Urungkan", run: () => setSite(old) }); }} />}
+            {spot === "versi" && <History onLoad={(content, until) => { const old = site; setSite(content); setErrors({}); location.hash = "#/project"; say(`Versi ${when.format(until)} dimuat ke editor. Terbitkan bila sudah cocok.`, { label: "Urungkan", run: () => setSite(old) }); }} />}
           </main>
         </div>
         <div className="toast" role="status" hidden={!toast}>

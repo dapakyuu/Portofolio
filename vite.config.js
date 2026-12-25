@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { createCms } from "./server/app.js";
@@ -11,10 +12,16 @@ const cms = () => {
   return { name: "cms", configureServer: attach, configurePreviewServer: attach };
 };
 
+/** Layar pembuka yang sama untuk situs dan dashboard; hanya alamat gambarnya yang berbeda satu folder. */
+const splash = () => ({
+  name: "splash",
+  transformIndexHtml: { order: "pre", handler: (html, { path }) => html.replace("<!--splash-->", () => readFileSync("src/shared/splash.html", "utf8").replaceAll("./assets/", path.includes("admin") ? "../assets/" : "./assets/")) },
+});
+
 // base "./" membuat hasil build bisa di-host di root domain
 // maupun di sub-folder (mis. GitHub Pages: /Portofolio/).
 export default defineConfig({
-  plugins: [react(), cms()],
+  plugins: [react(), splash(), cms()],
   base: "./",
   build: {
     // Pisahkan file hasil build dari folder public/assets milik kita

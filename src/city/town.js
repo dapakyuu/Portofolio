@@ -7,6 +7,7 @@ import * as c from "./lots-c.js";
 import * as t from "./lots-town.js";
 import { createCrate } from "./crate.js";
 import { autoMini } from "./auto.js";
+import { createRail } from "./rail.js";
 
 /** Miniatur buatan tangan (kunci = "fx" di konten). Project lain dibuatkan otomatis oleh auto.js. */
 export const MODELS = {
@@ -49,14 +50,14 @@ export function columns(n, ratio) {
 }
 
 /** Menyusun semua kapling lalu memasukkannya ke dua BatchedMesh (padat dan kaca) supaya cukup 2 panggilan gambar. */
-export function createTown(site, atlas, uniforms, { ratio, T, colors, board = [C.oak, C.brown] }) {
+export function createTown(site, atlas, uniforms, { ratio, ratioRail = ratio, T, colors, board = [C.oak, C.brown] }) {
   const word = site.profile.name.split(" ")[0].toUpperCase().slice(0, 8);
   const build = (id, make, extra) => { const lot = new Lot(id, atlas); lot.street(); make(lot, atlas, { word, skills: site.skills, ...extra }); return lot; };
   const lots = site.projects.map((p, n) => build(p.id, (!p.mini && MODELS[p.fx]) || autoMini(p, colors[n])));
   lots.push(build("rumah", t.home), build("alun", t.plaza), build("pos", t.post)); const cols = columns(lots.length, ratio);
   for (let k = 0; lots.length % cols; k++) lots.push(build(`taman${k}`, t.park));
   const trays = new Lot("peti", atlas); t.trays(trays, atlas, { skills: site.skills });
-  const crate = createCrate(atlas, site.projects, colors, T);
+  const crate = createCrate(atlas, site.projects, colors, T), rail = site.timeline?.length ? createRail(atlas, site.timeline, ratioRail, board) : null;
 
   const box = new THREE.Box3(), V = new THREE.Vector3();
   const paper = ["#f4ecd9", "#eef0e6", "#f1e9e0"];
@@ -88,7 +89,7 @@ export function createTown(site, atlas, uniforms, { ratio, T, colors, board = [C
   tray.geo.slab(0, -1.5, 0, W, 0.98, D, 1.2, board[0], { b: 0.12, rough: 0.5 }).slab(0, -1.9, 0, W + 1.4, 0.5, D + 1.4, 1.6, board[1], { b: 0.12 });
   tray.geo.box(0, -1.32, D / 2 + 0.02, 9, 0.62, 0.1, C.gold, { metal: 0.6, rough: 0.3 }).pic(0, -1.01, D / 2 + 0.08, 8.6, 0.52, atlas.sign(`Kota ${site.profile.name.split(" ")[0]}`, "#e9ad2d", "#27303d", 16, { size: 0.8 }), { metal: 0.3, night: 0.4 });
 
-  const every = [...lots.flatMap((l) => l.parts), ...trays.parts, ...cars, tray, crate.box, ...crate.sleeves];
+  const every = [...lots.flatMap((l) => l.parts), ...trays.parts, ...cars, tray, crate.box, ...crate.sleeves, ...(rail?.every ?? [])];
   for (const p of every) p.box = boxOf(p);
   const count = (key) => every.reduce((s, p) => { const g = p.geo[key]; if (g.i.length) { s.n++; s.v += g.p.length / 3; s.i += g.i.length; } return s; }, { n: 0, v: 0, i: 0 });
   const paint = (glass) => {
@@ -119,5 +120,5 @@ export function createTown(site, atlas, uniforms, { ratio, T, colors, board = [C
   const mid = (cols - 1) / 2, middle = cells.findIndex(([q, r]) => q === Math.floor(mid) && r === rows - 1);
   cells.splice(middle, 1); front.cell = [Math.floor(mid) - mid, (rows - 1) / 2];
   rest.forEach((l, k) => { l.cell = [cells[k][0] - mid, cells[k][1] - (rows - 1) / 2]; });
-  return { lots, trays, cars, tray, crate, solid, clear, halo, rows, cols, size: [W + 1.4, D + 1.4] };
+  return { lots, trays, cars, tray, crate, rail, solid, clear, halo, rows, cols, size: [W + 1.4, D + 1.4] };
 }

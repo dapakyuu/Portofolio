@@ -1,0 +1,64 @@
+<style>
+  /* Layar pembuka situs dan dashboard. vite.config.js menyisipkannya ke HTML, jadi langsung tampil sebelum berkas lain selesai diunduh. */
+  .splashing { overflow: hidden; }
+  #splash { position: fixed; inset: 0; z-index: 50; display: grid; place-content: center; justify-items: center; overflow: hidden; background: linear-gradient(#143f45, #1f6c73); color: #fdf6e6; font: 600 18px/1.4 "Gabarito", "Trebuchet MS", sans-serif; text-align: center; transition: opacity 0.55s, visibility 0.55s; }
+  #splash.gone { opacity: 0; visibility: hidden; }
+  #splash::before { content: ""; position: absolute; inset: -20% -10% 20%; background: repeating-linear-gradient(180deg, rgb(255 226 180 / 0.16) 0 34px, transparent 34px 62px); -webkit-mask: linear-gradient(90deg, transparent 18%, #000 24% 46%, transparent 47% 51%, #000 52% 76%, transparent 82%); mask: linear-gradient(90deg, transparent 18%, #000 24% 46%, transparent 47% 51%, #000 52% 76%, transparent 82%); transform: skewY(-13deg); filter: blur(6px); }
+  #splash::after { content: ""; position: absolute; inset: 58% 0 0; background: linear-gradient(rgb(20 9 3 / 0.3), rgb(20 9 3 / 0.62)), url("./assets/ringan/kayu.webp") 50% 0 / 900px, #4a2612; border-top: 8px solid #7a4c2f; }
+  #splash > * { position: relative; z-index: 1; }
+  #splash svg { display: block; width: min(68vw, 44vh, 380px); height: auto; filter: drop-shadow(0 24px 18px rgb(12 5 2 / 0.55)); }
+  #splash .disc { transform-origin: 140px 150px; animation: s-turn 2.6s linear infinite; }
+  #splash .arm { transform-origin: 262px 62px; transform: rotate(var(--arm, 0deg)); }
+  #splash .played { transform: rotate(-90deg); transform-origin: 140px 150px; }
+  #splash b { display: block; margin-top: 26px; font-size: 56px; line-height: 1; font-weight: 800; font-variant-numeric: tabular-nums; }
+  #splash p { margin: 8px 0 0; min-height: 1.4em; text-shadow: 0 1px 5px rgb(20 9 3 / 0.8); }
+  #splash button { margin-top: 20px; min-height: 46px; padding: 10px 18px; border: 0; border-radius: 10px; background: #fdf6e6; color: #1b2636; font: inherit; font-weight: 700; cursor: pointer; }
+  #splash button.wait { visibility: hidden; }
+  #splash button:focus-visible { outline: 3px solid #fdf6e6; outline-offset: 3px; }
+  @keyframes s-turn { to { transform: rotate(360deg); } }
+</style>
+<div id="splash">
+  <div role="progressbar" aria-label="Menyiapkan halaman" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <svg viewBox="0 0 320 300" aria-hidden="true">
+      <rect x="4" y="12" width="312" height="284" rx="26" fill="#c7ac84" /><rect x="4" y="4" width="312" height="284" rx="26" fill="#f3e6cd" />
+      <circle cx="140" cy="150" r="126" fill="#d9c7a3" /><circle cx="140" cy="150" r="120" fill="#17171a" />
+      <g fill="none" stroke="#2c2c31" stroke-width="1.5"><circle cx="140" cy="150" r="112" /><circle cx="140" cy="150" r="88" /><circle cx="140" cy="150" r="80" /><circle cx="140" cy="150" r="72" /><circle cx="140" cy="150" r="64" /></g>
+      <circle cx="140" cy="150" r="100" fill="none" stroke="#34343a" stroke-width="10" />
+      <circle class="played" cx="140" cy="150" r="100" fill="none" stroke="#f8c440" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" />
+      <g class="disc"><path d="M140 150 L228 98 A102 102 0 0 1 240 130 Z M140 150 L52 202 A102 102 0 0 1 40 170 Z" fill="#fff" opacity="0.08" /><circle cx="140" cy="150" r="44" fill="#c93f29" /><rect x="118" y="122" width="44" height="7" rx="3.5" fill="#fdf6e6" opacity="0.85" /><rect x="127" y="173" width="26" height="6" rx="3" fill="#fdf6e6" opacity="0.6" /><circle cx="140" cy="150" r="5" fill="#fdf6e6" /></g>
+      <g class="arm"><path d="M262 62 L268 176 L246 206" fill="none" stroke="#27303d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" /><rect x="232" y="198" width="22" height="30" rx="5" fill="#27303d" transform="rotate(36 243 213)" /></g>
+      <circle cx="262" cy="62" r="21" fill="#27303d" /><circle cx="262" cy="62" r="9" fill="#e9ad2d" />
+    </svg>
+  </div>
+  <b aria-hidden="true">0%</b>
+  <p role="status">Memuat halaman</p>
+  <button type="button" class="wait">Buka tampilan ringan</button>
+</div>
+<script>
+  /* to(nilai, batas, tulisan): progres sudah sampai nilai; selagi menunggu tahap berikutnya merayap pelan ke arah batas. */
+  (function () {
+    var root = document.documentElement, box = document.getElementById("splash"), bar = box.querySelector("[role]"), num = box.querySelector("b"), text = box.querySelector("p"), key = box.querySelector("button");
+    var shown = 0, goal = 4, cap = 14, last = 0, on = true, clock = 0, light = null, due = false, broken = false;
+    function draw() {
+      var n = Math.round(shown);
+      num.textContent = n + "%"; bar.setAttribute("aria-valuenow", n);
+      box.querySelector(".played").setAttribute("stroke-dasharray", shown + " 100"); box.style.setProperty("--arm", 2 + shown * 0.17 + "deg");
+    }
+    function step(t) {
+      if (!on) return;
+      var dt = Math.min(0.1, (t - last) / 1000 || 0); last = t;
+      goal += (cap - goal) * dt * 0.16; shown += (goal - shown) * (1 - Math.exp(-dt * 5)); draw(); requestAnimationFrame(step);
+    }
+    function show() { if (on && due && light) key.className = ""; } // sudah 5 detik dan tampilan ringan sudah siap, mana pun yang lebih dulu
+    function offer() { clearTimeout(clock); due = false; key.className = "wait"; clock = setTimeout(function () { due = true; show(); }, 5000); }
+    key.onclick = function () { if (broken) location.reload(); else light(); };
+    window.splash = {
+      to: function (v, c, s) { if (v < goal) v = goal; goal = v; cap = Math.max(cap, c); if (s) text.textContent = s; },
+      onLight: function (fn) { light = fn; show(); },
+      open: function (s) { if (on) return; on = true; shown = 0; goal = 20; cap = 60; text.textContent = s; box.hidden = false; box.className = ""; root.classList.add("splashing"); offer(); requestAnimationFrame(step); },
+      done: function () { if (!on) return; on = false; clearTimeout(clock); shown = 100; draw(); root.classList.remove("splashing"); setTimeout(function () { if (on) return; box.className = "gone"; setTimeout(function () { if (!on) box.hidden = true; }, 600); }, 160); }
+    };
+    addEventListener("error", function (e) { if (on && e.target.tagName === "SCRIPT") { broken = true; cap = goal; text.textContent = "Halaman gagal dimuat. Periksa koneksi internet kamu."; key.textContent = "Muat ulang"; key.className = ""; } }, true);
+    root.classList.add("splashing"); offer(); draw(); requestAnimationFrame(step);
+  })();
+</script>

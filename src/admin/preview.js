@@ -76,7 +76,7 @@ export function createPreview(host) {
       const shots = new Map(pictures.get(src) ? [[project.id, pictures.get(src)]] : []);
       clear();
       atlas = createAtlas(2048, shots, 2560);
-      town = createTown({ ...site, projects: [project] }, atlas, { uNight: { value: 0 } }, { ratio: 1.5, T: stage.T, colors: [color], board: stage.board });
+      town = createTown({ ...site, projects: [project], timeline: [] }, atlas, { uNight: { value: 0 } }, { ratio: 1.5, T: stage.T, colors: [color], board: stage.board });
       deck = createDeck(atlas, town.crate.covers, stage.T);
       deck.color(color, true); atlas.texture.needsUpdate = true; town.halo.visible = false;
       lot = town.lots[0]; shown = new Set(lot.parts);

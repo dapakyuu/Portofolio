@@ -1,17 +1,19 @@
 import { useEffect, useRef, useState } from "react";
-import { FaGithub, FaInstagram, FaLink, FaLinkedin, FaWhatsapp } from "react-icons/fa";
+import { FaBriefcase, FaGithub, FaGraduationCap, FaInstagram, FaLink, FaLinkedin, FaTrophy, FaWhatsapp } from "react-icons/fa";
 import { HiArrowUp, HiMenuAlt3, HiX } from "react-icons/hi";
 import { useContent } from "../content/ContentProvider";
 import ContactForm from "../shared/ContactForm";
 import CvMenu from "../shared/CvMenu";
 import { glide } from "../shared/glide";
 import { kitOf } from "../shared/kits";
+import { bits } from "../shared/text";
+import { inOrder, KINDS, period } from "../shared/timeline";
 import { useTilt, useTypewriter } from "./hooks";
 import Projects from "./Projects";
 import Reveal from "./Reveal";
 import "./light.css";
 
-const MENU = [["r-beranda", "Awal"], ["r-keahlian", "Keahlian"], ["r-project", "Project"], ["r-tentang", "Tentang"], ["r-kontak", "Kontak"]];
+const MENU = [["r-beranda", "Awal"], ["r-keahlian", "Keahlian"], ["r-riwayat", "Riwayat"], ["r-project", "Project"], ["r-tentang", "Tentang"], ["r-kontak", "Kontak"]];
 const ICONS = { whatsapp: FaWhatsapp, linkedin: FaLinkedin, instagram: FaInstagram, github: FaGithub };
 const iconOf = (l) => ICONS[l.id] ?? FaLink;
 
@@ -20,7 +22,7 @@ function Socials({ links }) {
 }
 
 function Header({ onOpen3d }) {
-  const { profile } = useContent(), [active, setActive] = useState(MENU[0][0]), [open, setOpen] = useState(false), line = useRef(null);
+  const { profile, timeline } = useContent(), menu = MENU.filter(([id]) => id !== "r-riwayat" || timeline?.length), [active, setActive] = useState(MENU[0][0]), [open, setOpen] = useState(false), line = useRef(null);
   useEffect(() => {
     let raf = 0;
     const update = () => {
@@ -41,7 +43,7 @@ function Header({ onOpen3d }) {
       <i className="line" ref={line} aria-hidden="true" />
       <div className="wrap">
         <a className="name" href="#r-beranda">{profile.name.split(" ").slice(0, 2).join(" ")}</a>
-        <nav aria-label="Bagian halaman" onClick={() => setOpen(false)}>{MENU.map(([id, name]) => <a key={id} href={`#${id}`} aria-current={active === id ? "true" : undefined}>{name}</a>)}</nav>
+        <nav aria-label="Bagian halaman" onClick={() => setOpen(false)}>{menu.map(([id, name]) => <a key={id} href={`#${id}`} aria-current={active === id ? "true" : undefined}>{name}</a>)}</nav>
         {onOpen3d && <button type="button" className="to-3d" onClick={onOpen3d}>Tampilan 3D</button>}
         <button type="button" className="menu" aria-expanded={open} aria-label={open ? "Tutup menu" : "Buka menu"} onClick={() => setOpen((v) => !v)}>{open ? <HiX /> : <HiMenuAlt3 />}</button>
       </div>
@@ -102,6 +104,31 @@ function Skills() {
   );
 }
 
+const MARKS = { pendidikan: FaGraduationCap, pekerjaan: FaBriefcase, pencapaian: FaTrophy };
+function Timeline() {
+  const { timeline, sections: { timeline: t } } = useContent();
+  if (!timeline?.length) return null;
+  return (
+    <section id="r-riwayat" className="life">
+      <div className="wrap">
+        <Reveal as="h2">{t?.title ?? "Riwayat hidup"}</Reveal>
+        {t?.subtitle && <Reveal as="p" className="sub">{t.subtitle}</Reveal>}
+        <ol className="life-line">
+          {inOrder(timeline).map((e) => {
+            const Mark = MARKS[e.kind];
+            return (
+              <Reveal as="li" key={e.id} style={{ "--c": KINDS[e.kind].color }}>
+                <i aria-hidden="true"><Mark /></i>
+                <article><p className="life-when">{KINDS[e.kind].name}, {period(e)}</p><h3>{e.title}</h3>{e.place && <p className="life-place">{e.place}</p>}{e.story && <p>{e.story}</p>}</article>
+              </Reveal>
+            );
+          })}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
 function About() {
   const { profile: me, projects, sections: { about }, links } = useContent();
   return (
@@ -111,7 +138,7 @@ function About() {
         <div>
           <Reveal as="h2">{about.title}</Reveal>
           <Reveal as="p" delay={60} className="school">{me.degree}, {me.university}</Reveal>
-          {me.summary.map((x, i) => <Reveal as="p" key={x} delay={100 + i * 50}>{x}</Reveal>)}
+          <ul className="story">{me.summary.flatMap((x) => bits(x)).map((x, i) => <Reveal as="li" key={x} delay={100 + i * 50}>{x}</Reveal>)}</ul>
           <Reveal as="dl" delay={200} className="facts">
             {[["IPK", me.gpa], ["Project", projects.length], ["Bahasa", me.languages?.join(", ")], ["Status", me.availability]].filter(([, v]) => v).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
           </Reveal>
@@ -154,7 +181,7 @@ export default function LightView({ focus, onOpen3d }) {
     <div className="light" onClick={jump}>
       <a className="skip" href="#r-project">Langsung ke project</a>
       <Header onOpen3d={onOpen3d} />
-      <main><Hero /><Skills /><Projects focus={focus} /><About /><Contact /></main>
+      <main><Hero /><Skills /><Timeline /><Projects focus={focus} /><About /><Contact /></main>
       <footer><div className="wrap"><p>© {new Date().getFullYear()} {profile.name}</p><a href="#r-beranda" className="up"><HiArrowUp /> Kembali ke atas</a></div></footer>
     </div>
   );

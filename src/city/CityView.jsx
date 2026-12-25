@@ -1,29 +1,44 @@
 import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { FaBriefcase, FaGraduationCap, FaTrophy } from "react-icons/fa";
 import ContactForm from "../shared/ContactForm";
 import CvMenu from "../shared/CvMenu";
 import { useContent } from "../content/ContentProvider";
 import { HOUSE, PAINTS, projectColors } from "../shared/colors";
 import { startCity } from "./engine";
 import Jump from "./Jump";
-import { brief } from "../shared/text";
+import { bits, brief } from "../shared/text";
+import { inOrder, KINDS, period } from "../shared/timeline";
 import "./city.css";
 
 const Web = ({ href, className, children }) => (
   <a href={href} className={className} target="_blank" rel="noopener noreferrer">{children}</a>
 );
 
-/** Tiap bagian memakai kerangka yang sama: judul di atas, kolom kiri dan kanan, kaki di bawah. Tengahnya kosong untuk miniatur. */
-const Stop = ({ kind, id, long, many, children }) => (
-  <section className={`stop ${kind}${long ? " long" : ""}${many ? " many" : ""}`} id={id} data-kind={kind}>
+const MARKS = { pendidikan: FaGraduationCap, pekerjaan: FaBriefcase, pencapaian: FaTrophy };
+
+/** Tiap bagian memakai kerangka yang sama: judul di atas, kolom kiri dan kanan, kaki di bawah. Tengahnya kosong untuk miniatur.
+ *  Di layar tegak isi `.deal` menjadi sederet kartu kecil; `cards` = banyaknya kartu yang dilewati saat digulir. */
+const Stop = ({ kind, id, cards = 1, many, crowd, children }) => (
+  <section className={`stop ${kind}${many ? " many" : ""}${crowd ? " crowd" : ""}`} id={id} data-kind={kind} data-cards={cards} style={{ "--cards": cards }}>
     <div className="copy"><div className="sheet">{children}</div></div>
   </section>
 );
 
 const Skill = ({ skill, n }) => (
-  <li data-skill={n}>
+  <li data-skill={n} data-card={n}>
     <h3>{skill.title}</h3>
     <p>{skill.description}</p>
-    <p className="set">{skill.tools.join(", ")}</p>
+    <p className="set">{skill.tools.map((t) => <span key={t}>{t}</span>)}</p>
+  </li>
+);
+
+const Step = ({ step: e, n, Mark = MARKS[e.kind] }) => (
+  <li data-step={n} data-card={n} style={{ "--c": KINDS[e.kind].color }}>
+    <i className="mark" aria-hidden="true"><Mark /></i>
+    <p className="when">{KINDS[e.kind].name}, {period(e)}</p>
+    <h3>{e.title}</h3>
+    {e.place && <p className="place">{e.place}</p>}
+    {e.story && <p className="story">{e.story}</p>}
   </li>
 );
 
@@ -35,8 +50,8 @@ const Project = ({ project: p, n, total }) => (
       <p className="about-this">{p.description}</p>
       <div className="acts">
         {p.demo && <Web href={p.demo} className="brick">{p.demoLabel ?? "Buka web"}</Web>}
-        <button type="button" className={p.demo ? "ghost" : "brick"} data-look={n}>Lihat tampilan</button>
-        {p.github && <Web href={p.github} className="ghost">Kode di GitHub</Web>}
+        <button type="button" className={p.demo ? "ghost" : "brick"} data-look={n}><span>Lihat </span>tampilan</button>
+        {p.github && <Web href={p.github} className="ghost"><span>Kode di </span>GitHub</Web>}
         <button type="button" className="ghost take" aria-pressed="false">Bongkar</button>
       </div>
       <p className="count">Project {n + 1} dari {total}</p>
@@ -52,12 +67,14 @@ const Project = ({ project: p, n, total }) => (
 
 /** Isi halaman tidak pernah digambar ulang oleh React, karena posisinya diatur mesin 3D. */
 const Pages = memo(function Pages({ site }) {
-  const { profile: me, sections: t, projects, rest, skills, links } = site;
-  const half = Math.ceil(projects.length / 2), side = Math.ceil(skills.length / 2);
+  const { profile: me, sections: t, projects, rest, skills, links, timeline } = site;
+  const half = Math.ceil(projects.length / 2), side = Math.ceil(skills.length / 2), early = Math.ceil(timeline.length / 2);
   const facts = [["Pendidikan", `${me.degree}, ${me.university}`], ["IPK", me.gpa], ["Bahasa", me.languages?.join(", ")], ["Status", me.availability]].filter(([, v]) => v);
-  const title = (p, n) => <li key={p.id}><a href={`#${p.id}`} data-n={n}>{brief(p.title)}</a></li>;
+  const title = (p, n) => <li key={p.id}><a href={`#${p.id}`} data-n={n} style={{ "--c": p.color }}><img src={p.image} alt="" loading="lazy" />{brief(p.title)}</a></li>;
+  let card = 0;
+  const story = me.summary.map((x) => <p key={x} className="about-this">{bits(x).map((b) => <span key={b} data-card={card++}>{b} </span>)}</p>);
   return (
-    <main style={{ "--rows": half }}>
+    <main style={{ "--rows": half, "--steps": early }}>
       <Stop kind="hero" id="beranda">
         <div className="head"><h1>{me.name}</h1><p className="roles">{me.roles.join(", ")}</p></div>
         <div className="foot">
@@ -69,25 +86,40 @@ const Pages = memo(function Pages({ site }) {
           </div>
         </div>
       </Stop>
-      <Stop kind="skills" id="keahlian" long many={skills.length > 6}>
+      <Stop kind="skills" id="keahlian" cards={skills.length} many={skills.length > 6}>
         <div className="head"><h2>{t.skills.title}</h2></div>
-        <ul className="left">{skills.slice(0, side).map((s, n) => <Skill key={s.id} skill={s} n={n} />)}</ul>
-        <ul className="right">{skills.slice(side).map((s, n) => <Skill key={s.id} skill={s} n={n + side} />)}</ul>
+        <div className="deal">
+          <ul className="left">{skills.slice(0, side).map((s, n) => <Skill key={s.id} skill={s} n={n} />)}</ul>
+          <ul className="right">{skills.slice(side).map((s, n) => <Skill key={s.id} skill={s} n={n + side} />)}</ul>
+        </div>
       </Stop>
-      <Stop kind="index" id="project" long>
+      {timeline.length > 0 && (
+        <Stop kind="timeline" id="riwayat" cards={timeline.length} many={timeline.length > 6} crowd={timeline.length > 10}>
+          <div className="head"><h2>{t.timeline?.title ?? "Riwayat hidup"}</h2>{t.timeline?.subtitle && <p className="lead">{t.timeline.subtitle}</p>}</div>
+          <div className="deal">
+          <ol className="left">{timeline.slice(0, early).map((e, n) => <Step key={e.id} step={e} n={n} />)}</ol>
+          <ol className="right" start={early + 1}>{timeline.slice(early).map((e, n) => <Step key={e.id} step={e} n={n + early} />)}</ol>
+          </div>
+        </Stop>
+      )}
+      <Stop kind="index" id="project">
         <div className="head"><h2>{t.projects.title}</h2><p className="lead">{t.projects.subtitle}{rest.length > 0 && <> <button type="button" className="rest" data-rest>{rest.length} project lain ada di tampilan ringan</button></>}</p></div>
+        <div className="deal">
         <ol className="left">{projects.slice(0, half).map(title)}</ol>
         <ol className="right" start={half + 1}>{projects.slice(half).map((p, n) => title(p, n + half))}</ol>
+        </div>
       </Stop>
       {projects.map((p, n) => <Project key={p.id} project={p} n={n} total={projects.length} />)}
-      <Stop kind="about" id="tentang" long>
+      <Stop kind="about" id="tentang" cards={card + 1}>
+        <div className="deal">
         <div className="left">
           <h2>{t.about.title}</h2>
-          {me.summary.map((x) => <p key={x} className="about-this">{x}</p>)}
+          {story}
         </div>
-        <div className="right">
+        <div className="right" data-card={card}>
           <dl>{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
           <div className="acts"><CvMenu files={me.cv} /></div>
+        </div>
         </div>
       </Stop>
       <Stop kind="contact" id="kontak">
@@ -108,26 +140,25 @@ export default function CityView({ active, onLight, onFail }) {
   /** Kota hanya memuat project yang dipilih; sisanya (`kota: false` di konten) dibuka lewat tampilan ringan. */
   const site = useMemo(() => {
     const colors = projectColors(content.projects), all = content.projects.map((p, n) => ({ ...p, color: colors[n] }));
-    return { ...content, projects: all.filter((p) => p.kota !== false), rest: all.filter((p) => p.kota === false) };
+    return { ...content, timeline: inOrder(content.timeline), projects: all.filter((p) => p.kota !== false), rest: all.filter((p) => p.kota === false) };
   }, [content]);
   const root = useRef(null), city = useRef(null), started = useRef(false), write = useRef(null);
-  const [status, setStatus] = useState("Menyiapkan miniatur kota");
   const [jump, setJump] = useState(false);
-  const { projects, rest, profile, links } = site;
+  const { projects, rest, profile, links, timeline } = site, lived = timeline.length > 0;
   const places = useMemo(() => [
-    { id: "beranda", name: "Awal", group: "Bagian" }, { id: "keahlian", name: "Keahlian", group: "Bagian" }, { id: "project", name: "Daftar project", group: "Bagian" },
+    { id: "beranda", name: "Awal", group: "Bagian" }, { id: "keahlian", name: "Keahlian", group: "Bagian" }, ...(lived ? [{ id: "riwayat", name: "Riwayat hidup", group: "Bagian", words: "pendidikan pekerjaan pencapaian" }] : []), { id: "project", name: "Daftar project", group: "Bagian" },
     ...projects.map(entry),
     { id: "tentang", name: "Tentang", group: "Bagian" }, { id: "kontak", name: "Kontak", group: "Bagian" },
-  ], [projects]);
+  ], [projects, lived]);
   const everywhere = useMemo(() => [...places, ...rest.map((p) => ({ ...entry(p), note: "tampilan ringan", flat: true }))], [places, rest]);
 
   useEffect(() => {
-    if (started.current) return;
+    if (started.current || !active) return; // ukuran halaman tidak terbaca selagi disembunyikan
     started.current = true;
-    startCity({ root: root.current, site, places, onStatus: setStatus, onJump: () => setJump(true), onWrite: () => write.current.showModal(), onLost: onFail })
-      .then((c) => { city.current = c; if (document.documentElement.classList.contains("flat")) c.stop(); })
+    startCity({ root: root.current, site, places, onStatus: (v, cap, text) => window.splash?.to(v, cap, text), onJump: () => setJump(true), onWrite: () => write.current.showModal(), onLost: onFail })
+      .then((c) => { city.current = c; window.splash?.done(); if (document.documentElement.classList.contains("flat")) c.stop(); })
       .catch((e) => { console.warn("Miniatur 3D tidak bisa ditampilkan, memakai tampilan ringan.", e); onFail(); });
-  }, [site, places, onFail]);
+  }, [site, places, onFail, active]);
   useEffect(() => {
     if (active) city.current?.start(); else city.current?.stop();
   }, [active]);
@@ -136,11 +167,10 @@ export default function CityView({ active, onLight, onFail }) {
     <div ref={root} className="city" hidden={!active} onClick={(e) => e.target.closest("[data-rest]") && onLight(rest[0].id)}>
       <a className="skip" href="#project">Langsung ke project</a>
       <canvas className="scene" aria-hidden="true" />
-      <p className="status" role="status">{status}</p>
       <header>
         <a className="brand" href="#beranda">{profile.name.split(" ").slice(0, 2).join(" ")}</a>
         <nav aria-label="Bagian halaman">
-          <a href="#keahlian">Keahlian</a><a href="#project">Project</a><a href="#tentang">Tentang</a><a href="#kontak">Kontak</a>
+          <a href="#keahlian">Keahlian</a>{lived && <a href="#riwayat">Riwayat</a>}<a href="#project">Project</a><a href="#tentang">Tentang</a><a href="#kontak">Kontak</a>
         </nav>
         <button type="button" className="find" onClick={() => setJump(true)}>Lompat ke <kbd>/</kbd></button>
         <button type="button" className="mode" onClick={() => onLight()}><span>Tampilan </span><span>ringan</span></button>
