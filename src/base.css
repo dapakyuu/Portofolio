@@ -7,6 +7,9 @@
 * { box-sizing: border-box; min-width: 0; }
 html { background: linear-gradient(#1d646a 38%, #5d3319 38%, #4a2612) fixed; }
 html.flat { background: var(--petrol-deep); }
+/* Selama popup terbuka, halaman di baliknya tidak bisa digulir. Tempat bilah gulirnya selalu disediakan supaya isinya tidak bergeser. */
+html:is(.ready, .flat) { scrollbar-gutter: stable; }
+html:has(dialog[open]) { overflow: hidden; background-color: #1c100a; }
 body { margin: 0; color: var(--ink); font: 400 17px/1.55 "Gabarito", "Trebuchet MS", sans-serif; overflow-x: clip; }
 a { color: inherit; }
 h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }

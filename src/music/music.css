@@ -50,6 +50,7 @@ html:not(.ready, .flat) .tune { visibility: hidden; }
 /* sama dengan batas tampilan kartu di city.css */
 @media (max-width: 860px), (max-aspect-ratio: 105/100), (max-height: 519px) {
   .tune-key { display: grid; }
+  html:has(.tune-veil) { overflow: hidden; background-color: #1c100a; }
   .tune-veil { display: block; position: fixed; inset: 0; z-index: 29; background: rgb(20 12 8 / 0.5); }
   .tune, .flat .tune { z-index: 30; left: 0; right: 0; bottom: 0; width: auto; padding: 14px 14px max(14px, env(safe-area-inset-bottom)); border-radius: 18px 18px 0 0; background: var(--paper); translate: 0 100%; visibility: hidden; transition: translate 0.3s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.3s; }
   .tune.open { translate: none; visibility: visible; }
