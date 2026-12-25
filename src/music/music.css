@@ -21,6 +21,7 @@ html:not(.ready, .flat) .tune { visibility: hidden; }
 .tune-top { display: flex; align-items: center; justify-content: space-between; } .tune-top h2 { font-size: 21px; }
 .tune-top button { display: flex; align-items: center; gap: 4px; min-height: 40px; padding: 6px 10px; border: 0; border-radius: 9px; background: none; font-weight: 600; } .tune-top button:hover { background: rgb(27 38 54 / 0.09); }
 .tune-stage { flex: none; height: 200px; border-radius: 10px; overflow: hidden; background: #17171a; } .tune-stage[data-from="spotify"] { height: 152px; background: none; border-radius: 12px; } .tune-stage iframe { display: block; width: 100%; height: 100%; border: 0; }
+.tune-stage[data-cover] { background: #17171a center / cover; } .tune-stage[data-cover] iframe { opacity: 0; }
 .tune-panel p { font-size: 15px; } .tune-panel p:empty { display: none; }
 .tune-volume { flex: none; display: flex; align-items: center; gap: 8px; }
 .tune-volume button { flex: none; display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 0; border-radius: 9px; background: none; font-size: 23px; } .tune-volume button:hover { background: rgb(27 38 54 / 0.09); }

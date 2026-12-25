@@ -6,7 +6,7 @@ import { useContent } from "../content/ContentProvider";
 import ContactForm from "../shared/ContactForm";
 import CvMenu from "../shared/CvMenu";
 import { glide } from "../shared/glide";
-import { kitOf } from "../shared/kits";
+import { artOf, kitOf } from "../shared/kits";
 import { bits } from "../shared/text";
 import { useMenu } from "../shared/useMenu";
 import { inOrder, KINDS, period } from "../shared/timeline";
@@ -89,7 +89,7 @@ function Skill({ skill, n }) {
   const ref = useTilt(7);
   return (
     <article ref={ref} className="skill" style={{ "--c": TRAYS[n % TRAYS.length] }}>
-      <div className="skill-box"><img src={`assets/ringan/keahlian-${kitOf(skill)}.webp`} alt="" loading="lazy" /></div>
+      <div className="skill-box"><img src={artOf(kitOf(skill))} alt="" loading="lazy" /></div>
       <h3>{skill.title}</h3>
       <p>{skill.description}</p>
       <ul className="chips">{skill.tools.map((t, i) => <li key={t} style={{ "--i": i }}>{t}</li>)}</ul>

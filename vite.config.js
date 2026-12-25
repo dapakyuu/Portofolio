@@ -1,4 +1,5 @@
-import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { readdirSync, readFileSync } from "node:fs";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { createCms } from "./server/app.js";
@@ -18,11 +19,15 @@ const splash = () => ({
   transformIndexHtml: { order: "pre", handler: (html, { path }) => html.replace("<!--splash-->", () => readFileSync("src/shared/splash.html", "utf8").replaceAll("./assets/", path.includes("admin") ? "../assets/" : "./assets/")) },
 });
 
+/** Penanda versi gambar model keahlian. Browser menyimpan gambar seminggu, jadi alamatnya harus berubah saat gambarnya diganti. */
+const artVersion = () => { const h = createHash("sha1"), dir = "public/assets/ringan"; for (const f of readdirSync(dir).filter((f) => f.startsWith("keahlian-")).sort()) h.update(readFileSync(`${dir}/${f}`)); return h.digest("hex").slice(0, 8); };
+
 // base "./" membuat hasil build bisa di-host di root domain
 // maupun di sub-folder (mis. GitHub Pages: /Portofolio/).
 export default defineConfig({
   plugins: [react(), splash(), cms()],
   base: "./",
+  define: { __ART__: JSON.stringify(artVersion()) },
   build: {
     // Pisahkan file hasil build dari folder public/assets milik kita
     assetsDir: "static",

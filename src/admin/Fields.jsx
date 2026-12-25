@@ -1,7 +1,7 @@
 import { createContext, useContext, useId, useRef, useState } from "react";
 import { HiArrowDown, HiArrowUp, HiX } from "react-icons/hi";
 import { MONTHS } from "../shared/timeline";
-import { guess } from "../shared/kits";
+import { artOf, guess } from "../shared/kits";
 import { api, asset, shrink } from "./api";
 import Panels, { usePanels } from "./Panels";
 
@@ -156,13 +156,13 @@ function Kit({ f, value, onChange, row }) {
   return (
     <div className="kit">
       <div className="kit-now">
-        <img src={`../assets/ringan/keahlian-${now}.webp`} alt="" />
+        <img src={`../${artOf(now)}`} alt="" />
         <p role="status"><b>{f.options[now]}</b><span>{value ? "Pilihanmu sendiri." : "Dipilih otomatis dari nama keahlian. Kalau namanya diubah, modelnya bisa ikut berganti."}</span></p>
         <button type="button" className="ghost" aria-expanded={open} aria-controls={list} onClick={() => setOpen(!open)}>{open ? "Tutup Pilihan" : "Ganti Model"}</button>
       </div>
       <div id={list} className="kits" role="group" aria-label={f.label} hidden={!open}>
         {open && Object.entries(f.options).map(([k, name]) => (
-          <button key={k} type="button" aria-pressed={now === k} onClick={() => onChange(k)}><img src={`../assets/ringan/keahlian-${k}.webp`} alt="" loading="lazy" /><span>{name}</span></button>
+          <button key={k} type="button" aria-pressed={now === k} onClick={() => onChange(k)}><img src={`../${artOf(k)}`} alt="" loading="lazy" /><span>{name}</span></button>
         ))}
       </div>
       {open && value && <button type="button" className="link" onClick={() => onChange(undefined)}>Pilihkan Otomatis dari Nama</button>}

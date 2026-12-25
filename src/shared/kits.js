@@ -21,3 +21,5 @@ const KITS = [
 export const NAMES = [...KITS.map(([k]) => k), "umum"];
 export const guess = (title = "") => KITS.find(([, r]) => r.test(title))?.[0] ?? "umum";
 export const kitOf = (skill) => (NAMES.includes(skill.kit) ? skill.kit : guess(skill.title));
+/** Alamat gambar 2D sebuah model; __ART__ diisi vite.config.js. */
+export const artOf = (kit) => `assets/ringan/keahlian-${kit}.webp?v=${__ART__}`;

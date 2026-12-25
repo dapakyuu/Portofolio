@@ -4,7 +4,7 @@ import { HiClock, HiCollection, HiDocumentText, HiExternalLink, HiFlag, HiHome, 
 import { check, LINK, PROFILE, SECTIONS, SKILL, slugOf } from "../../server/schema.js";
 import { api, asset } from "./api";
 import Fields, { apply, Errors, List } from "./Fields";
-import { kitOf } from "../shared/kits";
+import { artOf, kitOf } from "../shared/kits";
 import { changes } from "./changes";
 import Home from "./Home";
 import Letters from "./Letters";
@@ -235,7 +235,7 @@ export default function Admin() {
             {spot === "project" && (id ? <ProjectEditor site={site} id={id} onChange={set("projects")} onDelete={remove("projects")} /> : <ProjectList projects={site.projects} onChange={set("projects")} errors={errors} />)}
             {spot === "keahlian" && (
               <><h1>Keahlian</h1><p className="lead">Menjadi kotak-kotak di meja. Model di dalam tiap kotak bisa dipilih sendiri.</p>
-                <List panels="keahlian" f={{ one: "keahlian", fields: SKILL, min: 1, most: 12 }} at="skills" value={site.skills} onChange={set("skills")} art={(s) => <img src={`../assets/ringan/keahlian-${kitOf(s)}.webp`} alt="" />} make={() => ({ id: slugOf("keahlian", site.skills.map((s) => s.id)), tools: [] })} /></>
+                <List panels="keahlian" f={{ one: "keahlian", fields: SKILL, min: 1, most: 12 }} at="skills" value={site.skills} onChange={set("skills")} art={(s) => <img src={`../${artOf(kitOf(s))}`} alt="" />} make={() => ({ id: slugOf("keahlian", site.skills.map((s) => s.id)), tools: [] })} /></>
             )}
             {spot === "profil" && <Sheets key="profil" page="profil" title="Profil dan CV" items={PROFILE_PARTS.map(([label, fields]) => ({ id: label, title: label, ats: Object.keys(fields).map((k) => `profile.${k}`), body: <Fields fields={fields} at="profile" value={site.profile} onChange={set("profile")} /> }))} />}
             {spot === "teks" && (

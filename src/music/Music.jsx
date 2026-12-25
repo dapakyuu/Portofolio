@@ -59,6 +59,19 @@ export default function Music({ children }) {
     return () => document.removeEventListener("keydown", key);
   }, [open]);
 
+  // Simulasi ponsel di Chrome menggambar bingkai dari situs lain terlalu kecil: kerapatannya memakai layar asli, bukan layar yang ditiru.
+  // Selisihnya terlihat dari piksel fisik sebuah elemen; di perangkat sungguhan keduanya selalu sama. Selama cacat itu ada, bingkainya diisi gambar sampul.
+  const [mimic, setMimic] = useState(false);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const watch = new ResizeObserver(([e]) => {
+      if (e.contentRect.width) setMimic(devicePixelRatio * e.contentRect.width > e.devicePixelContentBoxSize[0].inlineSize * 1.05);
+    });
+    try { watch.observe(el, { box: "device-pixel-content-box" }); } catch { /* Safari: belum mengenal ukuran ini, dan tidak punya cacatnya */ }
+    return () => watch.disconnect();
+  }, [songs.length]);
+
   // lembar di ponsel: halaman di baliknya tidak bisa disentuh, dan fokus kembali ke tombol pembukanya
   useEffect(() => {
     if (!open) return;
@@ -74,7 +87,7 @@ export default function Music({ children }) {
   }, [open]);
 
   if (!songs.length) return <Tune.Provider value={null}>{children}</Tune.Provider>;
-  const song = songs[n], playing = state === "play", began = state !== "idle";
+  const song = songs[n], link = readLink(song.url), cover = mimic && state !== "idle" && link?.from === "youtube", playing = state === "play", began = state !== "idle";
   return (
     <Tune.Provider value={{ open, playing, flip }}>
       {children}
@@ -82,7 +95,8 @@ export default function Music({ children }) {
       <section ref={dock} className={`tune${open ? " open" : ""}${playing ? " spin" : ""}${began ? " began" : ""}${slim && !open ? " slim" : ""}`} aria-label="Pemutar Musik">
         <div className="tune-panel" inert={!open}>
           <div className="tune-top"><h2>Pemutar Musik</h2><button type="button" onClick={() => setOpen(false)}>Ciutkan<HiChevronDown aria-hidden="true" /></button></div>
-          <div className="tune-stage" ref={box} hidden={!began || state === "off"} />
+          <div className="tune-stage" ref={box} hidden={!began || state === "off"} data-cover={cover ? "" : undefined} style={cover ? { backgroundImage: `url(https://i.ytimg.com/vi/${link.id}/hqdefault.jpg)` } : undefined} />
+          {cover && <p>Simulasi HP di Chrome hanya menampilkan sampulnya. Di HP asli, videonya yang tampil.</p>}
           <p role="status">{NOTE[state]}{["off", "none", "tap"].includes(state) && <> <a href={song.url} target="_blank" rel="noopener noreferrer">Buka lagunya di {readLink(song.url)?.from === "spotify" ? "Spotify" : "YouTube"}</a></>}</p>
           {APPLE || readLink(song.url)?.from === "spotify" ? <p>{APPLE ? "Atur volume dengan tombol di perangkatmu." : "Volume lagu Spotify mengikuti perangkatmu."}</p> : (
             <div className="tune-volume">
