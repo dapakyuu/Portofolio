@@ -5,3 +5,9 @@ dist
 
 # Data pribadi (CV dll.) - jangan di-upload
 konteks/
+
+# Isi dan sandi CMS di komputer sendiri
+.cms/
+
+# Skill dan setelan Claude Code
+.claude/

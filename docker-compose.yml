@@ -7,13 +7,22 @@
 # Memakai Traefik yang sudah berjalan di VPS, jadi container ini TIDAK membuka
 # port 80/443 sendiri. Traefik yang meneruskan request daffa.forensa.tech ke
 # sini dan membuat sertifikat HTTPS Let's Encrypt secara otomatis.
+#
+# Dua container: `portofolio` (Nginx, situsnya) dan `cms` (API untuk /admin).
+# Isi situs yang diubah lewat CMS disimpan di volume `cms-data`, jadi tetap ada
+# setelah deploy ulang. Kalau `cms` mati, situs tetap tayang seperti biasa.
 
 services:
   portofolio:
     build:
       context: https://github.com/dapakyuu/Portofolio.git#${DEPLOY_COMMIT:-master}
       dockerfile: Dockerfile
+      target: web
     restart: unless-stopped
+    depends_on:
+      - cms
+    volumes:
+      - cms-data:/data:ro
     expose:
       - "80"
     labels:
@@ -34,6 +43,26 @@ services:
       - "traefik.http.middlewares.portofolio-https-redirect.redirectscheme.permanent=true"
     networks:
       - portofolio-network
+
+  cms:
+    build:
+      context: https://github.com/dapakyuu/Portofolio.git#${DEPLOY_COMMIT:-master}
+      dockerfile: Dockerfile
+      target: cms
+    restart: unless-stopped
+    environment:
+      # Dibuat dengan `npm run cms:sandi`, disimpan sebagai secret di GitHub
+      CMS_PASSWORD_HASH: ${CMS_PASSWORD_HASH:-}
+    labels:
+      # Hanya boleh dicapai lewat Nginx di atas, jangan dibuatkan alamat sendiri oleh Traefik
+      - "traefik.enable=false"
+    volumes:
+      - cms-data:/data
+    networks:
+      - portofolio-network
+
+volumes:
+  cms-data:
 
 networks:
   portofolio-network:

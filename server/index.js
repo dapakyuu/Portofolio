@@ -1,0 +1,17 @@
+import { createServer } from "node:http";
+import { fileURLToPath } from "node:url";
+import { createCms } from "./app.js";
+import { isHash } from "./password.js";
+
+const passwordHash = process.env.CMS_PASSWORD_HASH?.trim();
+if (!isHash(passwordHash)) console.warn("CMS_PASSWORD_HASH belum diisi atau salah salin, jadi belum ada yang bisa masuk ke /admin. Lihat docs/CMS.md.");
+
+const cms = createCms({
+  dir: process.env.CMS_DIR ?? "/data",
+  seed: process.env.CMS_SEED ?? fileURLToPath(new URL("../public/content/site.json", import.meta.url)),
+  passwordHash: passwordHash || "belum-diisi",
+});
+const server = createServer((req, res) => cms(req, res, () => res.writeHead(404).end()));
+server.requestTimeout = 60_000;
+server.listen(Number(process.env.PORT ?? 3000), () => console.log("CMS siap"));
+for (const s of ["SIGTERM", "SIGINT"]) process.on(s, () => server.close(() => process.exit(0)));

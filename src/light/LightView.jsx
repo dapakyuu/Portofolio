@@ -141,7 +141,7 @@ function Contact() {
 }
 
 /** Versi tanpa WebGL: susunan situs lama dengan bahan meja kayu dan sampul piringan. */
-export default function LightView({ onOpen3d }) {
+export default function LightView({ focus, onOpen3d }) {
   const { profile } = useContent();
   const jump = (e) => {
     const a = e.target.closest('a[href^="#r-"]'), el = a && document.getElementById(a.hash.slice(1));
@@ -154,7 +154,7 @@ export default function LightView({ onOpen3d }) {
     <div className="light" onClick={jump}>
       <a className="skip" href="#r-project">Langsung ke project</a>
       <Header onOpen3d={onOpen3d} />
-      <main><Hero /><Skills /><Projects /><About /><Contact /></main>
+      <main><Hero /><Skills /><Projects focus={focus} /><About /><Contact /></main>
       <footer><div className="wrap"><p>© {new Date().getFullYear()} {profile.name}</p><a href="#r-beranda" className="up"><HiArrowUp /> Kembali ke atas</a></div></footer>
     </div>
   );

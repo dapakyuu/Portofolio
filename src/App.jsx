@@ -31,14 +31,16 @@ export default function App() {
   const [light, setLight] = useState(() => saved() === "ringan");
   const [opened, setOpened] = useState(!light);
   const [broken, setBroken] = useState(false);
+  const [focus, setFocus] = useState(null); // project yang dituju saat pindah ke tampilan ringan
 
-  const change = useCallback((next) => {
+  const change = useCallback((next, id = null) => {
     try {
       localStorage.setItem(KEY, next ? "ringan" : "3d");
     } catch {
       /* penyimpanan diblokir */
     }
     setLight(next);
+    setFocus(id);
     if (!next) setOpened(true);
     window.scrollTo(0, 0);
   }, []);
@@ -51,11 +53,11 @@ export default function App() {
 
   return (
     <>
-      {flat && <LightView onOpen3d={broken ? null : () => change(false)} />}
+      {flat && <LightView focus={focus} onOpen3d={broken ? null : () => change(false)} />}
       {opened && !broken && (
         <Guard onFail={onFail}>
           <Suspense fallback={!flat && <p className="loading">Menyiapkan miniatur kota</p>}>
-            <CityView active={!flat} onLight={() => change(true)} onFail={onFail} />
+            <CityView active={!flat} onLight={(id) => change(true, id)} onFail={onFail} />
           </Suspense>
         </Guard>
       )}

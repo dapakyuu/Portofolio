@@ -103,7 +103,7 @@ export function createTown(site, atlas, uniforms, { ratio, T, colors, board = [C
     return m;
   };
   const mesh = (key) => {
-    const s = count(key), m = new THREE.BatchedMesh(s.n, s.v, s.i, paint(key === "clear"));
+    const s = count(key), m = new THREE.BatchedMesh(Math.max(1, s.n), Math.max(3, s.v), Math.max(3, s.i), paint(key === "clear")); // tidak boleh nol: tekstur posisinya jadi berukuran 0
     m.frustumCulled = false; m.castShadow = key === "solid"; m.receiveShadow = true; m.sortObjects = key === "clear";
     for (const p of every) { const g = p.geo[key]; if (!g.i.length) continue; const buf = toBuffer(g); (p.on ??= []).push([m, m.addInstance(m.addGeometry(buf))]); buf.dispose(); }
     return m;

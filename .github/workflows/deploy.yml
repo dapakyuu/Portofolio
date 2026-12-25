@@ -22,8 +22,17 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Uji server CMS
+        run: npm test
+
       - name: Build image
-        run: docker build -t daffa-portofolio:ci .
+        run: |
+          docker build -t daffa-portofolio:ci .
+          docker build -t daffa-cms:ci --target cms .
 
       - name: Jalankan container & cek halaman
         run: |
@@ -34,11 +43,39 @@ jobs:
           done
           curl -fsS http://localhost:8080/ | grep -q '<div id="root">'
           curl -fsS -o /dev/null http://localhost:8080/assets/daffa.jpg
+          curl -fsS http://localhost:8080/content/site.json | jq -e '.projects | length > 0'
+          curl -fsS http://localhost:8080/admin/ | grep -q 'admin'
           echo "Container OK"
+
+      - name: Uji CMS bersama Nginx
+        run: |
+          docker rm -f porto
+          docker network create uji && docker volume create cms-data
+          HASH=$(node -e 'import("./server/password.js").then(async (m) => console.log(await m.hashPassword("sandi-khusus-ci")))')
+          docker run -d --name cms --network uji -v cms-data:/data -e CMS_PASSWORD_HASH="$HASH" daffa-cms:ci
+          docker run -d --name porto --network uji -v cms-data:/data:ro -p 8080:80 daffa-portofolio:ci
+          for i in $(seq 1 20); do
+            curl -fsS http://localhost:8080/api/sehat && break
+            sleep 1
+          done
+          B=http://localhost:8080 H="X-CMS: 1"
+          test "$(curl -s -o /dev/null -w '%{http_code}' $B/api/konten)" = 401
+          # Cookie bertanda Secure, jadi dipasang sendiri karena uji ini lewat http
+          C=$(curl -fsS -i -H "$H" -d '{"sandi":"sandi-khusus-ci"}' $B/api/masuk | grep -i '^set-cookie:' | sed 's/^[^:]*: //; s/;.*//')
+          curl -fsS -H "Cookie: $C" $B/api/konten | jq '.content.profile.availability = "Uji CI"' > kirim.json
+          curl -fsS -X PUT -H "$H" -H "Cookie: $C" --data-binary @kirim.json $B/api/konten > /dev/null
+          curl -fsS $B/content/site.json | jq -e '.profile.availability == "Uji CI"'
+          P=$(curl -fsS -H "$H" -H "Cookie: $C" --data-binary @public/assets/daffa.jpg "$B/api/berkas?nama=foto.jpg" | jq -r .path)
+          curl -fsS -o /dev/null "$B/$P"
+          # Situs harus tetap tayang tanpa container cms
+          docker rm -f cms
+          curl -fsS $B/content/site.json | jq -e '.profile.availability == "Uji CI"'
+          curl -fsS $B/ | grep -q '<div id="root">'
+          echo "CMS OK"
 
       - name: Tampilkan log jika gagal
         if: failure()
-        run: docker logs porto || true
+        run: docker logs porto || true; docker logs cms || true
 
   deploy:
     name: Deploy ke VPS Hostinger
@@ -73,3 +110,4 @@ jobs:
           docker-compose-path: docker-compose.yml
           environment-variables: |
             DEPLOY_COMMIT=${{ github.sha }}
+            CMS_PASSWORD_HASH=${{ secrets.CMS_PASSWORD_HASH }}

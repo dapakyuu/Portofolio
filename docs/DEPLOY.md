@@ -102,6 +102,7 @@ Buka https://github.com/dapakyuu/Portofolio/settings/secrets/actions
 | Name                | Value                         |
 |---------------------|-------------------------------|
 | `HOSTINGER_API_KEY` | API key dari langkah 2        |
+| `CMS_PASSWORD_HASH` | Hasil `npm run cms:sandi`, lihat [CMS.md](CMS.md) |
 
 **Tab "Variables"** → **New repository variable**:
 
@@ -158,13 +159,16 @@ refresh.
 
 ## 6. Pemakaian sehari-hari
 
-1. Ubah project di komputer, misalnya menambah project di `public/content/site.json`.
+Mengubah **isi** situs (project, profil, teks) cukup lewat https://daffa.forensa.tech/admin/
+tanpa push, lihat [CMS.md](CMS.md). Langkah di bawah untuk mengubah **kode**.
+
+1. Ubah kode di komputer.
 2. Cek di lokal dengan `npm run dev`.
 3. Upload ke GitHub:
 
    ```bash
    git add .
-   git commit -m "Tambah project baru"
+   git commit -m "Ringkasan perubahan"
    git push
    ```
 
@@ -186,6 +190,9 @@ git push          # VPS otomatis kembali ke versi sebelumnya
 
 Lewat **Docker Manager** → project **portofolio** → tombol **Stop**, **Restart**,
 atau **Delete**. Forensa tidak terpengaruh.
+
+> ⚠️ **Delete** bisa ikut menghapus volume `cms-data`, tempat semua isi dan gambar
+> dari CMS. Cadangkan dulu, lihat [CMS.md](CMS.md#cadangan).
 
 ---
 

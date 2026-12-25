@@ -52,7 +52,7 @@ const Project = ({ project: p, n, total }) => (
 
 /** Isi halaman tidak pernah digambar ulang oleh React, karena posisinya diatur mesin 3D. */
 const Pages = memo(function Pages({ site }) {
-  const { profile: me, sections: t, projects, skills, links } = site;
+  const { profile: me, sections: t, projects, rest, skills, links } = site;
   const half = Math.ceil(projects.length / 2), side = Math.ceil(skills.length / 2);
   const facts = [["Pendidikan", `${me.degree}, ${me.university}`], ["IPK", me.gpa], ["Bahasa", me.languages?.join(", ")], ["Status", me.availability]].filter(([, v]) => v);
   const title = (p, n) => <li key={p.id}><a href={`#${p.id}`} data-n={n}>{brief(p.title)}</a></li>;
@@ -75,7 +75,7 @@ const Pages = memo(function Pages({ site }) {
         <ul className="right">{skills.slice(side).map((s, n) => <Skill key={s.id} skill={s} n={n + side} />)}</ul>
       </Stop>
       <Stop kind="index" id="project" long>
-        <div className="head"><h2>{t.projects.title}</h2><p className="lead">{t.projects.subtitle}</p></div>
+        <div className="head"><h2>{t.projects.title}</h2><p className="lead">{t.projects.subtitle}{rest.length > 0 && <> <button type="button" className="rest" data-rest>{rest.length} project lain ada di tampilan ringan</button></>}</p></div>
         <ol className="left">{projects.slice(0, half).map(title)}</ol>
         <ol className="right" start={half + 1}>{projects.slice(half).map((p, n) => title(p, n + half))}</ol>
       </Stop>
@@ -101,18 +101,25 @@ const Pages = memo(function Pages({ site }) {
   );
 });
 
+const entry = (p) => ({ id: p.id, name: brief(p.title), group: "Project", note: p.category, color: p.color, words: (p.tech ?? []).join(" ") });
+
 export default function CityView({ active, onLight, onFail }) {
-  const site = useContent();
+  const content = useContent();
+  /** Kota hanya memuat project yang dipilih; sisanya (`kota: false` di konten) dibuka lewat tampilan ringan. */
+  const site = useMemo(() => {
+    const colors = projectColors(content.projects), all = content.projects.map((p, n) => ({ ...p, color: colors[n] }));
+    return { ...content, projects: all.filter((p) => p.kota !== false), rest: all.filter((p) => p.kota === false) };
+  }, [content]);
   const root = useRef(null), city = useRef(null), started = useRef(false), write = useRef(null);
   const [status, setStatus] = useState("Menyiapkan miniatur kota");
   const [jump, setJump] = useState(false);
-  const { projects, profile, links } = site;
-  const colors = useMemo(() => projectColors(projects), [projects]);
+  const { projects, rest, profile, links } = site;
   const places = useMemo(() => [
     { id: "beranda", name: "Awal", group: "Bagian" }, { id: "keahlian", name: "Keahlian", group: "Bagian" }, { id: "project", name: "Daftar project", group: "Bagian" },
-    ...projects.map((p, n) => ({ id: p.id, name: brief(p.title), group: "Project", note: p.category, color: colors[n], words: (p.tech ?? []).join(" ") })),
+    ...projects.map(entry),
     { id: "tentang", name: "Tentang", group: "Bagian" }, { id: "kontak", name: "Kontak", group: "Bagian" },
-  ], [projects, colors]);
+  ], [projects]);
+  const everywhere = useMemo(() => [...places, ...rest.map((p) => ({ ...entry(p), note: "tampilan ringan", flat: true }))], [places, rest]);
 
   useEffect(() => {
     if (started.current) return;
@@ -126,7 +133,7 @@ export default function CityView({ active, onLight, onFail }) {
   }, [active]);
 
   return (
-    <div ref={root} className="city" hidden={!active}>
+    <div ref={root} className="city" hidden={!active} onClick={(e) => e.target.closest("[data-rest]") && onLight(rest[0].id)}>
       <a className="skip" href="#project">Langsung ke project</a>
       <canvas className="scene" aria-hidden="true" />
       <p className="status" role="status">{status}</p>
@@ -136,7 +143,7 @@ export default function CityView({ active, onLight, onFail }) {
           <a href="#keahlian">Keahlian</a><a href="#project">Project</a><a href="#tentang">Tentang</a><a href="#kontak">Kontak</a>
         </nav>
         <button type="button" className="find" onClick={() => setJump(true)}>Lompat ke <kbd>/</kbd></button>
-        <button type="button" className="mode" onClick={onLight}><span>Tampilan </span><span>ringan</span></button>
+        <button type="button" className="mode" onClick={() => onLight()}><span>Tampilan </span><span>ringan</span></button>
       </header>
       <Pages site={site} />
       <div className="bar" role="group" aria-label="Pindah bagian">
@@ -159,7 +166,7 @@ export default function CityView({ active, onLight, onFail }) {
         <div className="write-top"><h2>Tulis pesan</h2><button type="button" className="close" onClick={() => write.current.close()}>Tutup</button></div>
         <ContactForm whatsapp={links.find((l) => l.id === "whatsapp")?.href} />
       </dialog>
-      <Jump open={jump} onClose={() => setJump(false)} places={places} onGo={(id) => city.current?.go(id)} />
+      <Jump open={jump} onClose={() => setJump(false)} places={everywhere} onGo={(p) => (p.flat ? onLight(p.id) : city.current?.go(p.id))} />
     </div>
   );
 }

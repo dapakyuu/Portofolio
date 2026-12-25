@@ -22,7 +22,7 @@ export default function Jump({ open, onClose, places, onGo }) {
 
   const go = (p) => {
     onClose();
-    if (p) onGo(p.id);
+    if (p) onGo(p);
   };
   const onKeyDown = (e) => {
     if (e.key === "ArrowDown") setAt((v) => Math.min(found.length - 1, v + 1));

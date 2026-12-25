@@ -39,7 +39,7 @@ function Details({ project: p }) {
 }
 
 /** Tampilan scroll: tiap project selembar panel setinggi layar yang ditutupi panel berikutnya. */
-function Stack({ items }) {
+function Stack({ items, focus }) {
   const list = useRef(null), [active, setActive] = useState(0), [on, setOn] = useState(false);
   const goTo = (i) => { const el = list.current.children[i]; if (el) glide(list.current.getBoundingClientRect().top + scrollY + i * el.offsetHeight - (parseFloat(getComputedStyle(el).top) || 0) + 2); };
 
@@ -66,6 +66,11 @@ function Stack({ items }) {
     addEventListener("scroll", plan, { passive: true }); addEventListener("resize", plan);
     return () => { cancelAnimationFrame(raf); removeEventListener("scroll", plan); removeEventListener("resize", plan); };
   }, [items]);
+  // datang dari daftar lompat di kota: langsung ke project yang dipilih
+  useEffect(() => {
+    const el = list.current.children[items.findIndex((p) => p.id === focus)];
+    if (el) window.scrollTo(0, list.current.getBoundingClientRect().top + scrollY + [...list.current.children].indexOf(el) * el.offsetHeight - (parseFloat(getComputedStyle(el).top) || 0) + 2);
+  }, []); // eslint-disable-line
   // panah kiri dan kanan berpindah project selama daftarnya di layar
   useEffect(() => {
     if (!on) return;
@@ -114,17 +119,18 @@ function Card({ project: p, visible }) {
 }
 
 /** Tampilan kartu: digeser, memakai tombol, atau berjalan sendiri selama tidak ditunjuk. */
-function Cards({ items }) {
+function Cards({ items, focus }) {
   const wide = useMediaQuery("(min-width: 1024px)"), mid = useMediaQuery("(min-width: 680px)"), per = wide ? 3 : mid ? 2 : 1;
-  const max = Math.max(0, items.length - per), [index, setIndex] = useState(0), [hold, setHold] = useState(false), [ref, seen] = useOnScreen({ threshold: 0.3 }), from = useRef(null);
+  const max = Math.max(0, items.length - per), [index, setIndex] = useState(() => Math.max(0, items.findIndex((p) => p.id === focus))), [hold, setHold] = useState(false), [ref, seen] = useOnScreen({ threshold: 0.3 }), from = useRef(null), box = useRef(null);
   const at = Math.min(index, max), go = (i) => setIndex(i < 0 ? max : i > max ? 0 : i);
   useEffect(() => {
     if (hold || !seen || !max) return;
     const t = setInterval(() => setIndex((i) => (i >= max ? 0 : i + 1)), AUTOPLAY);
     return () => clearInterval(t);
   }, [hold, seen, max, at]);
+  useEffect(() => { if (items.some((p) => p.id === focus)) box.current.scrollIntoView({ block: "center" }); }, []); // eslint-disable-line
   return (
-    <div
+    <div ref={box}><div
       ref={ref} className="cards" role="region" aria-label="Daftar project" tabIndex={0} onKeyDown={(e) => { if (e.key === "ArrowRight") go(at + 1); if (e.key === "ArrowLeft") go(at - 1); }}
       onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} onFocus={() => setHold(true)} onBlur={() => setHold(false)}
     >
@@ -140,20 +146,20 @@ function Cards({ items }) {
           <button type="button" onClick={() => go(at + 1)} aria-label="Project berikutnya"><HiChevronRight /></button>
         </div>
       )}
-    </div>
+    </div></div>
   );
 }
 
-export default function Projects() {
+export default function Projects({ focus }) {
   const { projects, sections: { projects: t } } = useContent();
-  const [filter, setFilter] = useState(ALL), [view, setView] = useState(saved);
+  const [filter, setFilter] = useState(ALL), [view, setView] = useState(saved), target = useRef(focus);
   const { sorted, groups } = useMemo(() => {
     const colors = projectColors(projects), all = projects.map((p, n) => ({ ...p, color: colors[n] }));
     const order = [...new Set([...(t.categoryOrder ?? []), ...projects.map((p) => p.category)])].filter((c) => projects.some((p) => p.category === c));
     return { sorted: all.sort((a, b) => order.indexOf(a.category) - order.indexOf(b.category)), groups: [[ALL, projects.length], ...order.map((c) => [c, projects.filter((p) => p.category === c).length])] };
   }, [projects, t]);
   const items = useMemo(() => (filter === ALL ? sorted : sorted.filter((p) => p.category === filter)), [sorted, filter]);
-  const change = (v) => { setView(v); try { localStorage.setItem(KEY, v); } catch { /* penyimpanan diblokir */ } };
+  const change = (v) => { target.current = null; setView(v); try { localStorage.setItem(KEY, v); } catch { /* penyimpanan diblokir */ } };
 
   return (
     <section id="r-project" className="works">
@@ -165,10 +171,10 @@ export default function Projects() {
             {VIEWS.map(([id, label, Icon]) => <button key={id} type="button" aria-pressed={view === id} onClick={() => change(id)}><Icon /> {label}</button>)}
           </div>
           <div className="filters" role="group" aria-label="Kategori">
-            {groups.map(([name, n]) => <button key={name} type="button" aria-pressed={filter === name} onClick={() => setFilter(name)}>{name} <span>{n}</span></button>)}
+            {groups.map(([name, n]) => <button key={name} type="button" aria-pressed={filter === name} onClick={() => { target.current = null; setFilter(name); }}>{name} <span>{n}</span></button>)}
           </div>
         </Reveal>
-        {view === "scroll" ? <Stack key={filter} items={items} /> : <Cards key={filter} items={items} />}
+        {view === "scroll" ? <Stack key={filter} items={items} focus={target.current} /> : <Cards key={filter} items={items} focus={target.current} />}
       </div>
     </section>
   );

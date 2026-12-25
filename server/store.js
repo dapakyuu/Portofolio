@@ -1,0 +1,87 @@
+import { createHash, randomBytes } from "node:crypto";
+import { existsSync } from "node:fs";
+import { mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import path from "node:path";
+
+const KEEP = 40, ID = /^\d{13}$/;
+/** Jenis berkas dikenali dari isinya, bukan dari nama atau pengakuan pengirim. */
+const KINDS = [
+  ["webp", (b) => b.toString("latin1", 0, 4) === "RIFF" && b.toString("latin1", 8, 12) === "WEBP"],
+  ["png", (b) => b.subarray(0, 8).equals(Buffer.from("89504e470d0a1a0a", "hex"))],
+  ["jpg", (b) => b.subarray(0, 3).equals(Buffer.from("ffd8ff", "hex"))],
+  ["pdf", (b) => b.toString("latin1", 0, 5) === "%PDF-"],
+];
+
+/**
+ * Penyimpanan berupa berkas biasa, jadi mudah dicadangkan:
+ *   publik/content/site.json      isi situs yang sedang tayang
+ *   publik/assets/unggahan/       gambar dan PDF yang diunggah
+ *   riwayat/<waktu>.json          versi-versi sebelumnya
+ *   kunci                         kunci penanda sesi
+ * Hanya folder publik/ yang boleh dibaca pengunjung.
+ */
+export function createStore(dir, seedFile) {
+  const live = path.join(dir, "publik/content/site.json"), uploads = path.join(dir, "publik/assets/unggahan"), past = path.join(dir, "riwayat");
+  const revOf = (raw) => createHash("sha256").update(raw).digest("hex").slice(0, 16);
+  /** Ditulis ke berkas sementara dulu, supaya pengunjung tidak pernah menerima isi setengah jadi. */
+  async function put(file, data, mode = 0o644) {
+    await mkdir(path.dirname(file), { recursive: true });
+    const temp = `${file}.${randomBytes(4).toString("hex")}.tmp`;
+    try {
+      await writeFile(temp, data, { mode });
+      await rename(temp, file);
+    } catch (e) {
+      await rm(temp, { force: true });
+      throw e;
+    }
+  }
+  let queue = Promise.resolve();
+  const inTurn = (job) => (queue = queue.then(job, job));
+
+  return {
+    uploads, live,
+    async read() {
+      const raw = await readFile(existsSync(live) ? live : seedFile, "utf8");
+      return { rev: revOf(raw), content: JSON.parse(raw) };
+    },
+    /** Menerbitkan isi baru. Mengembalikan null bila isi sudah diubah dari tempat lain sejak `rev`. */
+    save: (rev, content) => inTurn(async () => {
+      const old = await readFile(existsSync(live) ? live : seedFile, "utf8");
+      if (revOf(old) !== rev) return null;
+      const raw = `${JSON.stringify(content, null, 2)}\n`;
+      if (raw === old) return rev;
+      const names = (await readdir(past).catch(() => [])).sort(), last = Number.parseInt(names.at(-1) ?? "0", 10);
+      await put(path.join(past, `${Math.max(Date.now(), last + 1)}.json`), old);
+      await put(live, raw);
+      for (const name of names.slice(0, Math.max(0, names.length + 1 - KEEP))) await rm(path.join(past, name), { force: true });
+      return revOf(raw);
+    }),
+    async history() {
+      const names = (await readdir(past).catch(() => [])).filter((n) => n.endsWith(".json")).sort().reverse();
+      return Promise.all(names.map(async (n) => {
+        const c = JSON.parse(await readFile(path.join(past, n), "utf8"));
+        return { id: n.slice(0, -5), until: Number(n.slice(0, -5)), projects: c.projects.length, last: c.projects.at(-1)?.title ?? "" };
+      }));
+    },
+    async version(id) {
+      if (!ID.test(id)) return null;
+      return JSON.parse(await readFile(path.join(past, `${id}.json`), "utf8").catch(() => "null"));
+    },
+    async upload(data, name, allowed) {
+      const kind = KINDS.find(([, is]) => is(data))?.[0];
+      if (!kind || !allowed.includes(kind)) return null;
+      const base = name.replace(/\.[^.]*$/, "").normalize("NFKD").replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50) || "berkas";
+      const file = `${base}-${createHash("sha256").update(data).digest("hex").slice(0, 8)}.${kind}`;
+      await put(path.join(uploads, file), data);
+      return `assets/unggahan/${file}`;
+    },
+    async key() {
+      const file = path.join(dir, "kunci");
+      const old = await readFile(file).catch(() => null);
+      if (old?.length === 32) return old;
+      const made = randomBytes(32);
+      await put(file, made, 0o600);
+      return made;
+    },
+  };
+}

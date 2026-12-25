@@ -15,13 +15,16 @@ npm install      # sekali saja
 npm run dev      # mode pengembangan → http://localhost:5173
 npm run build    # build produksi ke folder dist/
 npm run preview  # cek hasil build secara lokal
+npm test         # uji server CMS
 ```
 
 ## Mengubah konten
 
-Semua teks, keahlian, project, dan tautan ada di **`public/content/site.json`**, bukan di kode.
-Untuk menambah project, simpan screenshot di `public/assets/projects/` (WebP, lebar maksimal
-1200px), lalu tambahkan objek baru di array `projects`:
+Semua teks, keahlian, project, dan tautan diubah lewat halaman **`/admin/`**, lengkap dengan
+pratinjau miniaturnya. Cara membuat sandi dan memakainya: **[docs/CMS.md](docs/CMS.md)**.
+
+`public/content/site.json` adalah isi awal. Begitu ada yang diterbitkan lewat CMS, situs memakai
+versi CMS. Satu project di dalamnya berbentuk seperti ini:
 
 ```json
 {
@@ -36,11 +39,13 @@ Untuk menambah project, simpan screenshot di `public/assets/projects/` (WebP, le
   "demoLabel": "Install Script",
   "highlight": "Magang",
   "color": "#2f6fd0",
-  "mini": { "bentuk": "ruko", "hiasan": ["tabung", "awan"] }
+  "mini": { "bentuk": "ruko", "hiasan": ["tabung", "awan"] },
+  "kota": false
 }
 ```
 
-Wajib: `id` (unik), `title`, `description`, `image`, `category`. Sisanya opsional.
+Wajib: `id` (unik), `title`, `description`, `image`, `category`. Sisanya opsional. `"kota": false`
+menyembunyikan project dari kota 3D; project itu tetap ada di tampilan ringan dan daftar lompat.
 
 ### Miniatur project baru
 
@@ -57,12 +62,6 @@ Miniatur dibuat otomatis oleh `src/city/auto.js`, tidak perlu memodelkan apa pun
 Kota menambah kolom dan baris sendiri mengikuti jumlah project. Project lama memakai miniatur buatan
 tangan yang dipilih lewat `fx` (daftarnya di `MODELS`, `src/city/town.js`). Di tampilan ringan, `fx`
 juga menentukan animasi di atas gambar (`src/light/ProjectFx.jsx`).
-
-### Menyambungkan CMS
-
-Situs membaca konten dari satu alamat. Set `VITE_CONTENT_URL` saat build ke alamat API yang
-mengembalikan JSON berbentuk sama dengan `site.json`; komponen tidak perlu diubah. Bila gambarnya
-disimpan di domain lain, domain itu harus mengizinkan CORS supaya bisa dipakai sebagai tekstur 3D.
 
 ## Berpindah bagian
 
@@ -83,7 +82,9 @@ Animasi tetap berjalan untuk pengunjung yang mematikan efek animasi di komputern
 public/content/site.json   seluruh isi konten
 public/assets/             gambar (ringan/ = gambar diam untuk tampilan ringan)
 src/App.jsx                memilih tampilan 3D atau ringan
-src/content/               pemuat konten (titik sambung CMS)
+src/content/               pemuat konten
+src/admin/                 halaman kelola (/admin/)
+server/                    API CMS; schema.js menentukan isian dan pemeriksaannya
 src/city/                  tampilan 3D: halaman, navigasi, dan mesin miniatur
 src/light/                 tampilan ringan
 src/shared/                dipakai keduanya: formulir, tombol CV, warna project

@@ -1,11 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 
 /**
- * Satu-satunya pintu masuk konten situs. Sekarang membaca public/content/site.json.
- * Saat CMS siap, cukup isi VITE_CONTENT_URL dengan alamat API yang mengembalikan
- * JSON berbentuk sama; komponen tidak perlu diubah.
+ * Satu-satunya pintu masuk konten situs. Alamat ini berisi versi terakhir dari CMS,
+ * atau public/content/site.json bila belum ada yang diterbitkan.
  */
-const CONTENT_URL = import.meta.env.VITE_CONTENT_URL || "content/site.json";
+const CONTENT_URL = "content/site.json";
 
 const ContentContext = createContext(null);
 
