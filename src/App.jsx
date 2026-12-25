@@ -1,36 +1,64 @@
-import Navbar from "./components/Navbar";
-import Starfield from "./components/Starfield";
-import Cursor from "./components/Cursor";
-import ScrollProgress from "./components/ScrollProgress";
-import Hero from "./components/Hero";
-import Skills from "./components/Skills";
-import Projects from "./components/Projects";
-import About from "./components/About";
-import Contact from "./components/Contact";
-import Footer from "./components/Footer";
+import { Component, lazy, Suspense, useCallback, useEffect, useState } from "react";
+import LightView from "./light/LightView";
 
+const CityView = lazy(() => import("./city/CityView"));
+
+const KEY = "tampilan";
+const saved = () => {
+  try {
+    return localStorage.getItem(KEY);
+  } catch {
+    return null; // penyimpanan diblokir: pilihan berlaku sampai halaman ditutup
+  }
+};
+
+/** Berkas tampilan 3D gagal diunduh atau galat: pindah ke tampilan ringan, bukan layar kosong. */
+class Guard extends Component {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch() {
+    this.props.onFail();
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
+/** Dua tampilan dengan isi yang sama: miniatur 3D, dan versi ringan tanpa WebGL. */
 export default function App() {
+  const [light, setLight] = useState(() => saved() === "ringan");
+  const [opened, setOpened] = useState(!light);
+  const [broken, setBroken] = useState(false);
+
+  const change = useCallback((next) => {
+    try {
+      localStorage.setItem(KEY, next ? "ringan" : "3d");
+    } catch {
+      /* penyimpanan diblokir */
+    }
+    setLight(next);
+    if (!next) setOpened(true);
+    window.scrollTo(0, 0);
+  }, []);
+  const onFail = useCallback(() => setBroken(true), []);
+  const flat = light || broken;
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("flat", flat);
+  }, [flat]);
+
   return (
     <>
-      <div className="space-bg" aria-hidden="true">
-        <Starfield />
-        <div className="glow glow-1" />
-        <div className="glow glow-2" />
-        <div className="glow glow-3" />
-        {/* kilatan cahaya di akhir intro warp */}
-        <div className="warp-flash" />
-      </div>
-      <ScrollProgress />
-      <Cursor />
-      <Navbar />
-      <main>
-        <Hero />
-        <Skills />
-        <Projects />
-        <About />
-        <Contact />
-      </main>
-      <Footer />
+      {flat && <LightView onOpen3d={broken ? null : () => change(false)} />}
+      {opened && !broken && (
+        <Guard onFail={onFail}>
+          <Suspense fallback={!flat && <p className="loading">Menyiapkan miniatur kota</p>}>
+            <CityView active={!flat} onLight={() => change(true)} onFail={onFail} />
+          </Suspense>
+        </Guard>
+      )}
     </>
   );
 }

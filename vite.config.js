@@ -9,7 +9,7 @@ export default defineConfig({
   build: {
     // Pisahkan file hasil build dari folder public/assets milik kita
     assetsDir: "static",
-    // model-viewer (3D) memang besar, tapi hanya dimuat saat section Tentang terlihat
-    chunkSizeWarningLimit: 1200,
+    // three.js memang besar, tapi hanya dimuat oleh tampilan 3D
+    chunkSizeWarningLimit: 900,
   },
 });

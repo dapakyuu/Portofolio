@@ -158,7 +158,7 @@ refresh.
 
 ## 6. Pemakaian sehari-hari
 
-1. Ubah project di komputer, misalnya menambah project di `src/data/projects.js`.
+1. Ubah project di komputer, misalnya menambah project di `public/content/site.json`.
 2. Cek di lokal dengan `npm run dev`.
 3. Upload ke GitHub:
 

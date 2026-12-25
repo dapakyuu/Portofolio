@@ -1,0 +1,161 @@
+import { useEffect, useRef, useState } from "react";
+import { FaGithub, FaInstagram, FaLink, FaLinkedin, FaWhatsapp } from "react-icons/fa";
+import { HiArrowUp, HiMenuAlt3, HiX } from "react-icons/hi";
+import { useContent } from "../content/ContentProvider";
+import ContactForm from "../shared/ContactForm";
+import CvMenu from "../shared/CvMenu";
+import { glide } from "../shared/glide";
+import { kitOf } from "../shared/kits";
+import { useTilt, useTypewriter } from "./hooks";
+import Projects from "./Projects";
+import Reveal from "./Reveal";
+import "./light.css";
+
+const MENU = [["r-beranda", "Awal"], ["r-keahlian", "Keahlian"], ["r-project", "Project"], ["r-tentang", "Tentang"], ["r-kontak", "Kontak"]];
+const ICONS = { whatsapp: FaWhatsapp, linkedin: FaLinkedin, instagram: FaInstagram, github: FaGithub };
+const iconOf = (l) => ICONS[l.id] ?? FaLink;
+
+function Socials({ links }) {
+  return links.map((l) => { const Icon = iconOf(l); return <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" aria-label={l.label}><Icon /></a>; });
+}
+
+function Header({ onOpen3d }) {
+  const { profile } = useContent(), [active, setActive] = useState(MENU[0][0]), [open, setOpen] = useState(false), line = useRef(null);
+  useEffect(() => {
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      let now = MENU[0][0];
+      for (const [id] of MENU) if (document.getElementById(id)?.getBoundingClientRect().top < innerHeight * 0.45) now = id;
+      const max = document.documentElement.scrollHeight - innerHeight;
+      setActive(max - scrollY < 4 ? "r-kontak" : now);
+      line.current.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+    };
+    const plan = () => { raf ||= requestAnimationFrame(update); };
+    update();
+    addEventListener("scroll", plan, { passive: true }); addEventListener("resize", plan);
+    return () => { cancelAnimationFrame(raf); removeEventListener("scroll", plan); removeEventListener("resize", plan); };
+  }, []);
+  return (
+    <header className={open ? "open" : ""}>
+      <i className="line" ref={line} aria-hidden="true" />
+      <div className="wrap">
+        <a className="name" href="#r-beranda">{profile.name.split(" ").slice(0, 2).join(" ")}</a>
+        <nav aria-label="Bagian halaman" onClick={() => setOpen(false)}>{MENU.map(([id, name]) => <a key={id} href={`#${id}`} aria-current={active === id ? "true" : undefined}>{name}</a>)}</nav>
+        {onOpen3d && <button type="button" className="to-3d" onClick={onOpen3d}>Tampilan 3D</button>}
+        <button type="button" className="menu" aria-expanded={open} aria-label={open ? "Tutup menu" : "Buka menu"} onClick={() => setOpen((v) => !v)}>{open ? <HiX /> : <HiMenuAlt3 />}</button>
+      </div>
+    </header>
+  );
+}
+
+function Hero() {
+  const { profile: me, sections: { hero }, links } = useContent(), typed = useTypewriter(me.roles), ref = useRef(null);
+  useEffect(() => {
+    if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    const move = (e) => { ref.current.style.setProperty("--px", ((e.clientX / innerWidth) * 2 - 1).toFixed(3)); ref.current.style.setProperty("--py", ((e.clientY / innerHeight) * 2 - 1).toFixed(3)); };
+    addEventListener("pointermove", move, { passive: true });
+    return () => removeEventListener("pointermove", move);
+  }, []);
+  return (
+    <section id="r-beranda" className="top" ref={ref}>
+      <div className="wrap">
+        <div className="top-copy">
+          <Reveal as="h1" delay={80}>Hi, saya {me.name}</Reveal>
+          <Reveal as="p" delay={160} className="typed"><span className="sr">{me.roles.join(", ")}</span><span aria-hidden="true">{typed}<i /></span></Reveal>
+          <Reveal as="p" delay={240} className="intro">{hero.intro}</Reveal>
+          <Reveal delay={320} className="row"><a href="#r-project" className="brick">Lihat project</a><a href="#r-kontak" className="ghost">Hubungi saya</a><CvMenu files={me.cv} /></Reveal>
+          <Reveal delay={400} className="row round"><Socials links={links} /></Reveal>
+        </div>
+        <Reveal delay={200} className="top-art">
+          <i className="vinyl" aria-hidden="true"><i /></i>
+          <img src="assets/ringan/kota.webp" width="1240" height="817" alt="Miniatur kota berisi bangunan untuk tiap project" fetchPriority="high" />
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+const TRAYS = ["#69b7dd", "#ef7c5c", "#f0bf3a", "#a3c94f", "#74c9a8", "#f09a45"];
+function Skill({ skill, n }) {
+  const ref = useTilt(7);
+  return (
+    <article ref={ref} className="skill" style={{ "--c": TRAYS[n % TRAYS.length] }}>
+      <div className="skill-box"><img src={`assets/ringan/keahlian-${kitOf(skill.title)}.webp`} alt="" loading="lazy" /></div>
+      <h3>{skill.title}</h3>
+      <p>{skill.description}</p>
+      <ul className="chips">{skill.tools.map((t, i) => <li key={t} style={{ "--i": i }}>{t}</li>)}</ul>
+    </article>
+  );
+}
+
+function Skills() {
+  const { skills, sections: { skills: t } } = useContent();
+  return (
+    <section id="r-keahlian" className="skills-flat">
+      <div className="wrap">
+        <Reveal as="h2">{t.title}</Reveal>
+        {t.subtitle && <Reveal as="p" className="sub">{t.subtitle}</Reveal>}
+        <div className="skill-grid">{skills.map((s, n) => <Reveal key={s.id} delay={n * 90}><Skill skill={s} n={n} /></Reveal>)}</div>
+      </div>
+    </section>
+  );
+}
+
+function About() {
+  const { profile: me, projects, sections: { about }, links } = useContent();
+  return (
+    <section id="r-tentang" className="me">
+      <div className="wrap">
+        <Reveal className="photo"><i className="vinyl" aria-hidden="true"><i /></i><img src={me.photo} alt={me.name} loading="lazy" /></Reveal>
+        <div>
+          <Reveal as="h2">{about.title}</Reveal>
+          <Reveal as="p" delay={60} className="school">{me.degree}, {me.university}</Reveal>
+          {me.summary.map((x, i) => <Reveal as="p" key={x} delay={100 + i * 50}>{x}</Reveal>)}
+          <Reveal as="dl" delay={200} className="facts">
+            {[["IPK", me.gpa], ["Project", projects.length], ["Bahasa", me.languages?.join(", ")], ["Status", me.availability]].filter(([, v]) => v).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
+          </Reveal>
+          <Reveal delay={240} className="row"><CvMenu files={me.cv} className="brick" /><span className="row round"><Socials links={links} /></span></Reveal>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Contact() {
+  const { sections: { contact: t }, links } = useContent();
+  return (
+    <section id="r-kontak" className="reach">
+      <div className="wrap">
+        <Reveal as="h2">{t.title}</Reveal>
+        <Reveal as="p" className="sub">{t.subtitle}</Reveal>
+        <div className="reach-grid">
+          <Reveal className="sheet-form"><ContactForm whatsapp={links.find((l) => l.id === "whatsapp")?.href} /></Reveal>
+          <ul>
+            {links.map((l, n) => { const Icon = iconOf(l); return <Reveal as="li" key={l.href} delay={n * 80}><a href={l.href} target="_blank" rel="noopener noreferrer"><Icon /><span><b>{l.label}</b>{l.note}</span></a></Reveal>; })}
+          </ul>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Versi tanpa WebGL: susunan situs lama dengan bahan meja kayu dan sampul piringan. */
+export default function LightView({ onOpen3d }) {
+  const { profile } = useContent();
+  const jump = (e) => {
+    const a = e.target.closest('a[href^="#r-"]'), el = a && document.getElementById(a.hash.slice(1));
+    if (!el) return;
+    e.preventDefault();
+    glide(el.getBoundingClientRect().top + scrollY - (el.id === "r-beranda" ? 0 : 56));
+    if (!e.detail) { el.tabIndex = -1; el.focus({ preventScroll: true }); }
+  };
+  return (
+    <div className="light" onClick={jump}>
+      <a className="skip" href="#r-project">Langsung ke project</a>
+      <Header onOpen3d={onOpen3d} />
+      <main><Hero /><Skills /><Projects /><About /><Contact /></main>
+      <footer><div className="wrap"><p>© {new Date().getFullYear()} {profile.name}</p><a href="#r-beranda" className="up"><HiArrowUp /> Kembali ke atas</a></div></footer>
+    </div>
+  );
+}

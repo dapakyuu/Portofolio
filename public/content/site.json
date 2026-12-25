@@ -1,0 +1,395 @@
+{
+  "profile": {
+    "name": "Daffa Al-Fathir Ismail",
+    "title": "Computer Engineering Undergraduate",
+    "roles": [
+      "Web Developer",
+      "Machine Learning Developer",
+      "Mobile App Developer"
+    ],
+    "photo": "assets/daffa.jpg",
+    "degree": "S1 Teknik Komputer",
+    "university": "Universitas Pendidikan Indonesia — Kampus Cibiru",
+    "gpa": "3.95",
+    "languages": [
+      "Bahasa Indonesia",
+      "English",
+      "日本語 (Jepang)"
+    ],
+    "summary": [
+      "Lulusan Teknik Komputer dari Universitas Pendidikan Indonesia (UPI) Kampus Cibiru dengan keahlian di bidang pengembangan web dan Machine Learning.",
+      "Saya menyelesaikan program Studi Independen ASAH by Dicoding di bidang Machine Learning dan meraih penghargaan Best Capstone Project. Saya mempunyai kemampuan dalam bidang jaringan yang ditandai dengan sertifikat MTCNA dari MikroTik. Saya terlibat dalam berbagai project yang mengasah kemampuan teknis dan pemecahan masalah, dan siap berkontribusi dengan semangat belajar yang tinggi, kemampuan beradaptasi, serta dedikasi untuk memberikan hasil terbaik."
+    ],
+    "availability": "Terbuka untuk kerja & kolaborasi",
+    "cv": [
+      {
+        "label": "CV Kreatif",
+        "href": "cv/CV_Daffa_Al-Fathir_Ismail.pdf"
+      },
+      {
+        "label": "CV ATS",
+        "href": "cv/CV_ATS_Daffa_Al-Fathir_Ismail.pdf"
+      }
+    ]
+  },
+  "links": [
+    {
+      "id": "whatsapp",
+      "label": "WhatsApp",
+      "note": "Respon paling cepat",
+      "href": "https://wa.me/6289636733777"
+    },
+    {
+      "id": "linkedin",
+      "label": "LinkedIn",
+      "note": "Daffa Al-Fathir Ismail",
+      "href": "https://www.linkedin.com/in/daffa-al-fathir-ismail/"
+    },
+    {
+      "id": "instagram",
+      "label": "Instagram",
+      "note": "@daffa_alfathir_",
+      "href": "https://instagram.com/daffa_alfathir_"
+    },
+    {
+      "id": "github",
+      "label": "GitHub",
+      "note": "@dapakyuu",
+      "href": "https://github.com/dapakyuu"
+    }
+  ],
+  "sections": {
+    "hero": {
+      "intro": "Lulusan Teknik Komputer UPI yang fokus pada pengembangan web dan Machine Learning, mulai dari ide hingga menjadi produk yang bisa dipakai banyak orang."
+    },
+    "skills": {
+      "title": "Apa yang saya kerjakan",
+      "subtitle": "Bidang yang saya kuasai dari pendidikan, pelatihan, dan project yang telah saya kerjakan."
+    },
+    "projects": {
+      "title": "Karya yang pernah saya buat",
+      "subtitle": "Dari riset, tugas kuliah, dan magang hingga project pribadi.",
+      "categoryOrder": [
+        "Web",
+        "Mobile"
+      ]
+    },
+    "about": {
+      "title": "Kenalan lebih dekat"
+    },
+    "contact": {
+      "title": "Mari bekerja sama",
+      "subtitle": "Punya ide project, tawaran kerja, atau sekadar ingin menyapa? Kirim pesan di bawah ini."
+    }
+  },
+  "skills": [
+    {
+      "id": "web-development",
+      "title": "Web Development",
+      "description": "Membangun website dinamis dengan integrasi berbagai teknologi backend dan frontend, serta menghubungkannya dengan database.",
+      "tools": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "PHP",
+        "Laravel",
+        "RESTful API",
+        "React",
+        "MySQL",
+        "PostgreSQL"
+      ]
+    },
+    {
+      "id": "machine-learning-ai",
+      "title": "Machine Learning & AI",
+      "description": "Mengembangkan model Machine Learning dan mengintegrasikan komponen AI seperti LLM serta analisis multimodal.",
+      "tools": [
+        "Python",
+        "Machine Learning",
+        "LLM",
+        "Pengolahan Data",
+        "Analisis Data"
+      ]
+    },
+    {
+      "id": "mobile-app-development",
+      "title": "Mobile App Development",
+      "description": "Mengembangkan aplikasi mobile lintas platform dengan Flutter yang terhubung ke layanan backend.",
+      "tools": [
+        "Flutter",
+        "Dart",
+        "Java"
+      ]
+    },
+    {
+      "id": "game-jaringan",
+      "title": "Game & Jaringan",
+      "description": "Merancang game 2D dengan Godot Engine, serta tersertifikasi MTCNA di bidang jaringan komputer.",
+      "tools": [
+        "Godot Engine",
+        "MikroTik",
+        "Networking"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "forensa-verifikasi-dokumen-berbasis-ai",
+      "title": "Forensa — Verifikasi Dokumen Berbasis AI",
+      "description": "Aplikasi web untuk memeriksa keaslian dokumen pendidikan PDF melalui AI. Project ini merupakan hasil dari penelitian afirmasi salah satu dosen teknik komputer UPI.",
+      "image": "assets/projects/forensa.webp",
+      "category": "Web",
+      "tech": [
+        "Python",
+        "TensorFlow",
+        "FastAPI",
+        "Supabase",
+        "Docker"
+      ],
+      "github": "https://github.com/dapakyuu/DigitalForensik",
+      "demo": "https://forensa.tech/",
+      "highlight": "Publikasi Jurnal",
+      "color": "#2f6fd0",
+      "fx": "scan"
+    },
+    {
+      "id": "web-portal-berita-winnicode",
+      "title": "Web Portal Berita Winnicode",
+      "description": "Hasil magang di PT. Winnicode Garuda Teknologi. Portal berita berbasis Laravel yang mengintegrasikan NewsAPI, API cuaca BMKG, dan API livescore untuk klasemen sepak bola.",
+      "image": "assets/projects/winnicode_portalberita.webp",
+      "category": "Web",
+      "tech": [
+        "Laravel",
+        "NewsAPI",
+        "AdminLTE"
+      ],
+      "github": "https://github.com/dapakyuu/WinnicodePortalBerita",
+      "demo": "https://winnicode.forensa.tech/",
+      "highlight": "Magang",
+      "color": "#c8442f",
+      "fx": "ticker"
+    },
+    {
+      "id": "ai-powered-interview-assessment-system",
+      "title": "AI-Powered Interview Assessment System",
+      "description": "Aplikasi web yang menilai kemampuan kandidat melalui wawancara berbasis AI serta analisis multimodal. Project ini terpilih sebagai Best Capstone Project di program Studi Independen ASAH by Dicoding.",
+      "image": "assets/projects/analisis_interview.webp",
+      "category": "Web",
+      "tech": [
+        "FastAPI",
+        "Whisper",
+        "LLM",
+        "MediaPipe",
+        "DeepL"
+      ],
+      "github": "https://github.com/dapakyuu/Interview_Assesment_System",
+      "demo": "https://interview-assesment-system.vercel.app/",
+      "highlight": "Best Capstone",
+      "color": "#e3a02b",
+      "fx": "interview"
+    },
+    {
+      "id": "dokumentasi-ai-interview-assessment-system",
+      "title": "Dokumentasi AI Interview Assessment System",
+      "description": "Website dokumentasi untuk AI-Powered Interview Assessment System yang dibangun dengan MkDocs Material, berisi panduan instalasi, cara penggunaan, dan referensi API.",
+      "image": "assets/projects/mkdocs_interview.webp",
+      "category": "Web",
+      "tech": [
+        "MkDocs",
+        "Material Theme",
+        "Vercel"
+      ],
+      "github": "https://github.com/dapakyuu/Interview_Assesment_System",
+      "demo": "https://interview-assesment-system-docs.vercel.app/",
+      "color": "#4553b5",
+      "fx": "docs"
+    },
+    {
+      "id": "bot-discord-stellar",
+      "title": "Bot Discord Stellar",
+      "description": "Bot Discord musik dan karaoke yang memutar audio dari YouTube di voice channel serta menampilkan lirik dan romaji Jepang. Mendukung prefix st. dan slash command.",
+      "image": "assets/projects/bot_stellar.webp",
+      "category": "Bot",
+      "tech": [
+        "Python",
+        "discord.py",
+        "yt-dlp",
+        "Gemini",
+        "Docker"
+      ],
+      "color": "#9b4a7c",
+      "fx": "equalizer"
+    },
+    {
+      "id": "extension-stellar-youtube-lyrics-finder-romaji",
+      "title": "Extension Stellar — YouTube Lyrics Finder & Romaji",
+      "description": "Ekstensi browser untuk menampilkan lirik lagu di YouTube dari LRCLIB dan SimpMusic, mengubah kanji Jepang menjadi romaji, dilengkapi mode karaoke dan pengaturan timing offset.",
+      "image": "assets/projects/extension_stellar.webp",
+      "category": "Extension",
+      "tech": [
+        "Chrome Extension",
+        "JavaScript",
+        "Kuroshiro",
+        "LRCLIB"
+      ],
+      "color": "#e27a9c",
+      "fx": "romaji"
+    },
+    {
+      "id": "bot-discord-arknights-banner",
+      "title": "Bot Discord Arknights Banner",
+      "description": "Bot Discord yang menampilkan informasi banner headhunting dan event Arknights yang akan datang, mengambil data langsung dari Arknights Wiki melalui slash command.",
+      "image": "assets/projects/bot_arknights.webp",
+      "category": "Bot",
+      "tech": [
+        "Node.js",
+        "discord.js",
+        "MediaWiki API"
+      ],
+      "color": "#3c434c",
+      "fx": "gacha"
+    },
+    {
+      "id": "mangadex-read-status-filter",
+      "title": "MangaDex Read Status Filter",
+      "description": "Userscript Tampermonkey yang menambahkan filter berdasarkan status baca (Reading, Completed, Dropped, dll.) di halaman Advanced Search MangaDex, dengan filter yang tetap aktif saat berpindah halaman.",
+      "image": "assets/projects/mangadex.webp",
+      "category": "Extension",
+      "tech": [
+        "Tampermonkey",
+        "JavaScript",
+        "MangaDex API"
+      ],
+      "github": "https://github.com/dapakyuu/mangadex_readstatus_filter",
+      "demo": "https://greasyfork.org/en/scripts/559036-mangadex-read-status-filter-for-advanced-search",
+      "demoLabel": "Install Script",
+      "color": "#ee7a34",
+      "fx": "manga"
+    },
+    {
+      "id": "website-holobell",
+      "title": "Website HoloBell",
+      "description": "Project \"Website Hololive Streaming Schedule Berbasis PHP menggunakan Holodex API\" dari mata kuliah Rekayasa Perangkat Lunak. Project ini menghasilkan artikel ilmiah yang diterbitkan di Jurnal Tekno Kompak Vol. 19, No. 1, Tahun 2025.",
+      "image": "assets/projects/webhololive.webp",
+      "category": "Web",
+      "tech": [
+        "PHP",
+        "Holodex API"
+      ],
+      "github": "https://github.com/dapakyuu/HoloBell",
+      "highlight": "Publikasi Jurnal",
+      "color": "#4fb0dd",
+      "fx": "live"
+    },
+    {
+      "id": "game-rpg-berbasis-godot",
+      "title": "Game RPG Berbasis Godot",
+      "description": "Game RPG dengan Godot Engine yang memiliki mini games bertema struktur data seperti stack, queue, dan sort, dibuat untuk tugas besar mata kuliah Struktur Data.",
+      "image": "assets/projects/rpg-godot.webp",
+      "category": "Game",
+      "tech": [
+        "Godot"
+      ],
+      "github": "https://github.com/dapakyuu/RPG-Game_Godot",
+      "color": "#3f8a4d",
+      "fx": "pixel"
+    },
+    {
+      "id": "website-gor-kharisma",
+      "title": "Website GOR Kharisma",
+      "description": "Website berbasis PHP untuk mitra GOR Kharisma dengan fitur utama reservasi online agar memudahkan pelanggan. Dibuat untuk mata kuliah Proyek Konsultasi.",
+      "image": "assets/projects/gor-web.webp",
+      "category": "Web",
+      "tech": [
+        "PHP"
+      ],
+      "github": "https://github.com/dapakyuu/GOR_Kharisma",
+      "color": "#1b8f88",
+      "fx": "bounce"
+    },
+    {
+      "id": "aplikasi-desktop-gor-kharisma",
+      "title": "Aplikasi Desktop GOR Kharisma",
+      "description": "Aplikasi desktop berbasis Java untuk mitra GOR Kharisma dengan fitur utama yang sama seperti versi website dan database yang terkoneksi. Dibuat untuk mata kuliah Pemrograman Berbasis Objek.",
+      "image": "assets/projects/gor-mobile.webp",
+      "category": "Desktop",
+      "tech": [
+        "Java"
+      ],
+      "github": "https://github.com/dapakyuu/GOR-Kharisma_Desktop",
+      "color": "#70859a",
+      "fx": "window"
+    },
+    {
+      "id": "aplikasi-mobile-graha-bhakti-nusa",
+      "title": "Aplikasi Mobile Graha Bhakti Nusa",
+      "description": "Luaran dari program pengabdian masyarakat bersama Yayasan Graha Bhakti Nusa untuk memudahkan pengguna dalam mengakses layanan yayasan.",
+      "image": "assets/projects/gbn.webp",
+      "category": "Mobile",
+      "tech": [],
+      "github": "https://github.com/dapakyuu/Kompas-Kiblat_GBN",
+      "highlight": "Pengabdian Kepada Masyarakat",
+      "color": "#85902f",
+      "fx": "compass"
+    },
+    {
+      "id": "website-kriptografi-dan-steganografi",
+      "title": "Website Kriptografi dan Steganografi",
+      "description": "Mengenkripsi pesan dengan Caesar Cipher yang dimodifikasi lalu menyisipkannya ke gambar dengan steganografi metode LSB. Web ini juga dapat mendekripsi pesan tersebut.",
+      "image": "assets/projects/web_enkripsi.webp",
+      "category": "Web",
+      "tech": [
+        "Caesar Cipher",
+        "Steganografi LSB"
+      ],
+      "github": "https://github.com/dapakyuu/Kriptografi-Steganografi_Kejarkom",
+      "color": "#21375f",
+      "fx": "cipher"
+    },
+    {
+      "id": "website-rakun-games",
+      "title": "Website Rakun Games",
+      "description": "Website PHP untuk usaha jasa rawat akun dan partner game online, dilengkapi sistem cerdas yang merekomendasikan agen berdasarkan analisis sentimen ulasan pelanggan, serta pembayaran via Midtrans.",
+      "image": "assets/projects/web_rakun.webp",
+      "category": "Web",
+      "tech": [
+        "PHP",
+        "Sentiment Analysis",
+        "Midtrans"
+      ],
+      "github": "https://github.com/dapakyuu/RakunGames_Web",
+      "color": "#a5663a",
+      "fx": "rating"
+    },
+    {
+      "id": "aplikasi-mobile-rakun-games",
+      "title": "Aplikasi Mobile Rakun Games",
+      "description": "Versi mobile Rakun Games berbasis Flutter dengan sistem rekomendasi agen dari analisis sentimen ulasan pelanggan dan pembayaran melalui Midtrans.",
+      "image": "assets/projects/mobile_rakun.webp",
+      "category": "Mobile",
+      "tech": [
+        "Flutter",
+        "Sentiment Analysis",
+        "Midtrans"
+      ],
+      "github": "https://github.com/dapakyuu/RakunGames_Mobile",
+      "color": "#f3c83f",
+      "fx": "notify"
+    },
+    {
+      "id": "bot-discord-holosong",
+      "title": "Bot Discord HoloSong",
+      "description": "Bot Discord berbasis Node.js yang memanfaatkan Holodex API untuk menampilkan lagu terbaru member Hololive, detail lagu, dan link streaming secara otomatis.",
+      "image": "assets/projects/bot_discord_holosong.webp",
+      "category": "Bot",
+      "tech": [
+        "Node.js",
+        "Discord",
+        "Holodex API"
+      ],
+      "github": "https://github.com/dapakyuu/Bot_HoloSong",
+      "color": "#86cfb4",
+      "fx": "chat"
+    }
+  ]
+}
