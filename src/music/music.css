@@ -6,6 +6,8 @@
 .tune { position: fixed; z-index: 15; left: var(--edge); bottom: 40px; width: var(--tune, 348px); color: var(--ink); --fg: var(--ink); font-size: 16px; line-height: 1.3; }
 .flat .tune { width: 348px; left: 36px; bottom: 36px; }
 @media (min-width: 861px) { .flat .tune { transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1); } .flat .tune.slim:not(:hover, :focus-within) { width: 54px; } .flat .tune.slim:not(:hover, :focus-within) :is(.tune-now > span, .tune-skip, .tune-play) { display: none; } .flat .tune.slim:not(:hover, :focus-within) .tune-bar { padding: 6px; border-radius: 29px; } }
+/* layar lebar: pemutar muat di sisi kiri isi halaman (lebar isi 1240px) */
+@media (min-width: 1890px) { .flat .tune { width: min(348px, (100vw - 1240px) / 2 - 58px); } }
 html:not(.ready, .flat) .tune { visibility: hidden; }
 .tune-bar { display: flex; align-items: center; gap: 2px; padding: 6px 8px 6px 6px; border-radius: 29px 14px 14px 29px; background: var(--paper); box-shadow: 0 4px 0 #b9a982, 0 10px 20px rgb(12 5 2 / 0.32); container-type: inline-size; }
 .tune-bar button { flex: none; display: grid; place-items: center; width: 34px; height: 42px; padding: 0; border: 0; border-radius: 9px; background: none; font-size: 21px; }

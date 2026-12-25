@@ -50,8 +50,12 @@ export default function Music({ children }) {
   const toggle = () => { if (state === "play") player.current.pause(); else if (player.current?.ready && ["pause", "tap"].includes(state)) player.current.play(); else choose(n); };
   const flip = useCallback(() => setOpen((v) => !v), []);
   useEffect(() => () => player.current?.shut(), []);
-  // di tampilan ringan pemutar menciut menjadi piringan setelah pembuka lewat, supaya tidak menutupi isi halaman
-  useEffect(() => { const on = () => setSlim(scrollY > innerHeight * 0.35); on(); addEventListener("scroll", on, { passive: true }); return () => removeEventListener("scroll", on); }, []);
+  // di tampilan ringan pemutar menciut menjadi piringan setelah pembuka lewat atau saat judul keahlian sampai di tempatnya, supaya tidak menutupi isi halaman
+  useEffect(() => {
+    const on = () => { const h = document.querySelector("#r-keahlian h2")?.getBoundingClientRect(); setSlim(scrollY > innerHeight * 0.35 || (!!h && h.left < 316 && h.top < innerHeight - 30)); };
+    const watch = new ResizeObserver(on); watch.observe(document.body); on(); addEventListener("scroll", on, { passive: true }); addEventListener("resize", on);
+    return () => { watch.disconnect(); removeEventListener("scroll", on); removeEventListener("resize", on); };
+  }, []);
   useEffect(() => {
     if (!open) return;
     const key = (e) => { if (e.key === "Escape" && !document.querySelector("dialog[open]")) setOpen(false); };
