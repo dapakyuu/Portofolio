@@ -2,13 +2,19 @@ import { createServer } from "node:http";
 import { fileURLToPath } from "node:url";
 import { createCms } from "./app.js";
 import { isHash } from "./password.js";
+import { createStore } from "./store.js";
+import { applyUpdates } from "./updates.js";
 
 const passwordHash = process.env.CMS_PASSWORD_HASH?.trim();
 if (!isHash(passwordHash)) console.warn("CMS_PASSWORD_HASH belum diisi atau salah salin, jadi belum ada yang bisa masuk ke /admin. Lihat docs/CMS.md.");
 
+const dir = process.env.CMS_DIR ?? "/data", seed = process.env.CMS_SEED ?? fileURLToPath(new URL("../public/content/site.json", import.meta.url));
+// gagal di sini tidak boleh mematikan CMS: situs tetap memakai isi yang lama
+await applyUpdates(createStore(dir, seed)).then((ids) => ids.length && console.log("Isi situs diperbarui:", ids.join(", ")), (e) => console.error("Isi situs gagal diperbarui:", e.message));
+
 const cms = createCms({
-  dir: process.env.CMS_DIR ?? "/data",
-  seed: process.env.CMS_SEED ?? fileURLToPath(new URL("../public/content/site.json", import.meta.url)),
+  dir,
+  seed,
   passwordHash: passwordHash || "belum-diisi",
 });
 const server = createServer((req, res) => cms(req, res, () => res.writeHead(404).end()));

@@ -8,6 +8,8 @@ import { createCms } from "./app.js";
 import { hashPassword } from "./password.js";
 import { check, KITS, slugOf } from "./schema.js";
 import { readLink, songsFrom, tidy } from "./songs.js";
+import { createStore } from "./store.js";
+import { applyUpdates, UPDATES } from "./updates.js";
 import { guess, NAMES } from "../src/shared/kits.js";
 
 const seed = "public/content/site.json", site = () => JSON.parse(readFileSync(seed, "utf8")), SANDI = "sandi-khusus-uji";
@@ -103,6 +105,34 @@ describe("lagu", () => {
     assert.deepEqual(await songsFrom("https://www.youtube.com/playlist?list=PLFgquLnL59alCl_2TQvOiD5Vgm1hCaGSI", reply({ "/playlist": [200, "<html>"], "/feeds/": [200, feed] })), [{ url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", title: "C", artist: "A & B" }]);
     await assert.rejects(songsFrom("https://youtu.be/dQw4w9WgXcQ", reply({ oembed: [401, ""] })), /tidak mengizinkannya/);
     await assert.rejects(songsFrom("https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT", async () => { throw new Error("putus"); }), /tidak bisa dihubungi/);
+  });
+});
+
+describe("pembaruan dari kode", () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "cms-")), baru = UPDATES[0].add, isi = UPDATES[0].fill;
+  after(() => rmSync(dir, { recursive: true, force: true }));
+  test("project baru masuk sekali di tempatnya, isi lain tetap, dan versi lama tersimpan", async () => {
+    const store = createStore(dir, seed), lama = site();
+    lama.projects = lama.projects.filter((p) => !baru.includes(p.id));
+    for (const [id, kolom] of Object.entries(isi)) for (const k of Object.keys(kolom)) delete lama.projects.find((p) => p.id === id)[k];
+    lama.projects[0].title = "Judul dari CMS";
+    assert.ok(await store.save((await store.read()).rev, lama));
+    assert.deepEqual(await applyUpdates(store), UPDATES.map((u) => u.id));
+    const { rev, content } = await store.read(), want = site();
+    want.projects[0].title = "Judul dari CMS";
+    assert.deepEqual(content, want);
+    assert.equal(readdirSync(path.join(dir, "riwayat")).length, 2); // isi awal dan isi sebelum pembaruan
+    content.projects = content.projects.filter((p) => p.id !== baru[0]); // dihapus lewat CMS: tidak boleh muncul lagi
+    await store.save(rev, content);
+    assert.deepEqual(await applyUpdates(store), []);
+    assert.deepEqual((await store.read()).content, content);
+  });
+  test("situs yang belum pernah menerbitkan tetap memakai isi awal", async () => {
+    const kosong = path.join(dir, "kosong"), store = createStore(kosong, seed);
+    await applyUpdates(store);
+    assert.equal(store.published(), false);
+    assert.deepEqual((await store.read()).content, site());
+    assert.deepEqual(await applyUpdates(store), []);
   });
 });
 

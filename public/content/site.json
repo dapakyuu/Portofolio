@@ -219,6 +219,20 @@
       "fx": "ticker"
     },
     {
+      "id": "okamoto-job-monitoring-system",
+      "title": "Okamoto Job Monitoring System",
+      "description": "Sistem untuk memantau pekerjaan (job) export, import, trucking, dan warehouse di Okamoto, dari awal hingga debit note terbit. Kode dan tampilannya tidak dipublikasikan karena rahasia perusahaan.",
+      "image": "assets/projects/okamoto.webp",
+      "category": "Sistem",
+      "tech": [
+        "Laravel",
+        "PostgreSQL"
+      ],
+      "highlight": "Project Kantor",
+      "color": "#0a5cb0",
+      "fx": "cargo"
+    },
+    {
       "id": "ai-powered-interview-assessment-system",
       "title": "AI-Powered Interview Assessment System",
       "description": "Aplikasi web yang menilai kemampuan kandidat melalui wawancara berbasis AI serta analisis multimodal. Project ini terpilih sebagai Best Capstone Project di program Studi Independen ASAH by Dicoding.",
@@ -267,7 +281,8 @@
         "Docker"
       ],
       "color": "#9b4a7c",
-      "fx": "equalizer"
+      "fx": "equalizer",
+      "github": "https://github.com/dapakyuu/bot_stellar"
     },
     {
       "id": "extension-stellar-youtube-lyrics-finder-romaji",
@@ -281,8 +296,41 @@
         "Kuroshiro",
         "LRCLIB"
       ],
+      "github": "https://github.com/dapakyuu/Extension_Stellar",
       "color": "#e27a9c",
       "fx": "romaji"
+    },
+    {
+      "id": "extension-stargazer",
+      "title": "Extension Stargazer",
+      "description": "Extension Chrome, Edge, dan Firefox untuk menerjemahkan raw manga Jepang, manhwa Korea, dan manhua China ke bahasa Indonesia atau Inggris. Teks asli dihapus, lalu terjemahannya ditulis langsung di balon kata.",
+      "image": "assets/projects/stargazer.webp",
+      "category": "Extension",
+      "tech": [
+        "Chrome Extension",
+        "JavaScript",
+        "ONNX Runtime",
+        "OCR"
+      ],
+      "github": "https://github.com/dapakyuu/Stargazer",
+      "color": "#25336b",
+      "fx": "observatory"
+    },
+    {
+      "id": "catatan-keuangan",
+      "title": "Catatan Keuangan",
+      "description": "Aplikasi web pencatat keuangan pribadi yang membaca e-statement bank dan dompet digital dalam bentuk PDF, CSV, atau Excel, juga tangkapan layar lewat OCR, lalu mencatat setiap mutasinya secara otomatis.",
+      "image": "assets/projects/catatan-keuangan.webp",
+      "category": "Web",
+      "tech": [
+        "Node.js",
+        "Express",
+        "SQLite",
+        "PaddleOCR"
+      ],
+      "github": "https://github.com/dapakyuu/CatatanKeuangan",
+      "color": "#7a4fc4",
+      "fx": "ledger"
     },
     {
       "id": "bot-discord-arknights-banner",
@@ -295,6 +343,7 @@
         "discord.js",
         "MediaWiki API"
       ],
+      "github": "https://github.com/dapakyuu/Bot_ArknightsBanner",
       "color": "#3c434c",
       "fx": "gacha"
     },
@@ -380,6 +429,22 @@
       "highlight": "Pengabdian Kepada Masyarakat",
       "color": "#85902f",
       "fx": "compass"
+    },
+    {
+      "id": "iot-embedded-system",
+      "title": "IoT & Embedded System",
+      "description": "Kumpulan 22 program ESP32: bel pintu berkamera yang kuncinya dibuka lewat Telegram, deteksi suhu, lampu otomatis dari sensor cahaya, pemantauan sensor lewat MQTT, sampai multitask dengan FreeRTOS.",
+      "image": "assets/projects/iot.webp",
+      "category": "IoT",
+      "tech": [
+        "C++",
+        "PlatformIO",
+        "FreeRTOS",
+        "MQTT"
+      ],
+      "github": "https://github.com/dapakyuu/PlatformIO_SistemTertanam",
+      "color": "#129a63",
+      "fx": "circuit"
     },
     {
       "id": "website-kriptografi-dan-steganografi",

@@ -19,8 +19,8 @@ const splash = () => ({
   transformIndexHtml: { order: "pre", handler: (html, { path }) => html.replace("<!--splash-->", () => readFileSync("src/shared/splash.html", "utf8").replaceAll("./assets/", path.includes("admin") ? "../assets/" : "./assets/")) },
 });
 
-/** Penanda versi gambar model keahlian. Browser menyimpan gambar seminggu, jadi alamatnya harus berubah saat gambarnya diganti. */
-const artVersion = () => { const h = createHash("sha1"), dir = "public/assets/ringan"; for (const f of readdirSync(dir).filter((f) => f.startsWith("keahlian-")).sort()) h.update(readFileSync(`${dir}/${f}`)); return h.digest("hex").slice(0, 8); };
+/** Penanda versi gambar kota dan model keahlian. Browser menyimpan gambar seminggu, jadi alamatnya harus berubah saat gambarnya diganti. */
+const artVersion = () => { const h = createHash("sha1"), dir = "public/assets/ringan"; for (const f of readdirSync(dir).filter((f) => /^(keahlian|kota)/.test(f)).sort()) h.update(readFileSync(`${dir}/${f}`)); return h.digest("hex").slice(0, 8); };
 
 // base "./" membuat hasil build bisa di-host di root domain
 // maupun di sub-folder (mis. GitHub Pages: /Portofolio/).

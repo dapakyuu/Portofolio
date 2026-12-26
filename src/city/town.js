@@ -4,6 +4,7 @@ import { Lot, SIZE } from "./lot.js";
 import * as a from "./lots-a.js";
 import * as b from "./lots-b.js";
 import * as c from "./lots-c.js";
+import * as d from "./lots-d.js";
 import * as t from "./lots-town.js";
 import { createCrate } from "./crate.js";
 import { autoMini } from "./auto.js";
@@ -14,6 +15,7 @@ export const MODELS = {
   scan: a.forensa, ticker: a.winnicode, interview: a.interview, docs: a.docs, equalizer: a.stellar, romaji: a.lyrics,
   gacha: b.capsule, manga: b.manga, live: b.bell, pixel: b.castle, bounce: b.hall, window: b.desktop,
   compass: c.mosque, cipher: c.vault, rating: c.raccoon, notify: c.handset, chat: c.radio,
+  cargo: d.cargo, observatory: d.observatory, ledger: d.ledger, circuit: d.circuit,
 };
 export const STEP = SIZE + 0.16;
 

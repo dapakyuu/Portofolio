@@ -4,7 +4,7 @@ import { HiClock, HiCollection, HiDocumentText, HiExternalLink, HiFlag, HiHome, 
 import { check, LINK, PROFILE, SECTIONS, SKILL, slugOf } from "../../server/schema.js";
 import { api, asset } from "./api";
 import Fields, { apply, Errors, List } from "./Fields";
-import { artOf, kitOf } from "../shared/kits";
+import { artOf, kitOf, townArt } from "../shared/kits";
 import { changes } from "./changes";
 import Home from "./Home";
 import Letters from "./Letters";
@@ -57,7 +57,7 @@ function SignIn({ ready, onDone, again }) {
   };
   return (
     <main className="door">
-      <img className="door-town" src="../assets/ringan/kota-kecil.webp" width="760" height="501" alt="" />
+      <img className="door-town" src={`../${townArt("kota-kecil")}`} width="760" height="528" alt="" />
       <section className={play ? "case play" : "case"}>
       <i className="vinyl" aria-hidden="true" />
       <div className="case-face">
@@ -139,7 +139,7 @@ export default function Admin() {
         setSite(clash || draft?.rev === fresh.rev ? draft.content : fresh.content);
         setStale(!!clash);
         window.splash?.to(80, 97, "Menata dashboard");
-        const covers = [...fresh.content.projects.slice(0, 6).map((p) => p.image).filter(Boolean).map(asset), "../assets/ringan/kota-kecil.webp", "../assets/ringan/kayu.webp"];
+        const covers = [...fresh.content.projects.slice(0, 6).map((p) => p.image).filter(Boolean).map(asset), `../${townArt("kota-kecil")}`, "../assets/ringan/kayu.webp"];
         await Promise.race([Promise.all(covers.map((src) => { const im = new Image(); im.src = src; return im.decode().catch(() => {}); })), pause(4000)]);
         await pause(900 - (performance.now() - since)); // terlalu sekejap malah terlihat seperti kedipan
       }

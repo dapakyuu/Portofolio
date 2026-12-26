@@ -92,6 +92,12 @@ docker run --rm -v portofolio_cms-data:/data -v "$PWD":/cadangan alpine tar czf 
 
 Nama volume bisa dicek dengan `docker volume ls`.
 
+## Project yang ditambahkan dari kode
+
+Deploy tidak menimpa isi yang sudah kamu terbitkan. Project baru yang ditambahkan dari kode dimasukkan
+sekali saja saat server menyala (`server/updates.js`). Versi sebelumnya masuk riwayat, dan project yang
+kamu hapus lewat CMS tidak muncul lagi.
+
 ## Bila bermasalah
 
 - **"Sandi admin belum dibuat"** di situs yang tayang: secret `CMS_PASSWORD_HASH` kosong atau salah

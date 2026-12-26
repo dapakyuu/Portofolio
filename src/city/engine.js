@@ -227,16 +227,23 @@ export async function startCity({ root, site, places, onStatus, onJump, onWrite,
   for (const t of titles) { const on = () => world.peek(+t.dataset.n), off = () => world.peek(-1); t.addEventListener("pointerenter", on); t.addEventListener("focus", on); t.addEventListener("pointerleave", off); t.addEventListener("blur", off); }
 
   let pressed = 0;
+  let tabbed = false; // tombol terpilih lewat Tab, bukan karena baru diklik
+  addEventListener("pointerdown", () => { tabbed = false; }, { passive: true });
+  const typing = (e) => busy() || e.altKey || e.target.closest?.("input, textarea, select, [contenteditable], .tune-panel");
+  const space = (e) => { if (e.key === " " && (!tabbed || !e.target.closest?.("button, summary"))) e.preventDefault(); }; // spasi tidak menggulir; hanya menekan tombol yang dipilih dengan Tab
+  addEventListener("keyup", (e) => { if (!typing(e)) space(e); }); // Firefox baru menekan tombol saat spasi dilepas
   addEventListener("keydown", (e) => {
-    if (busy() || e.altKey || e.target.closest?.("input, textarea, select, [contenteditable], .tune-panel")) return;
+    if (e.key === "Tab") tabbed = true;
+    if (typing(e)) return;
     if (e.key === "/" || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) { e.preventDefault(); return onJump(); }
+    if (e.key === " ") return space(e);
     if (e.ctrlKey || e.metaKey || e.shiftKey) return;
     const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key], along = e.key === "ArrowLeft" || e.key === "ArrowRight", to = { Home: "beranda", End: "kontak", 1: "keahlian", 2: "riwayat", 3: "project", 4: "tentang", 5: "kontak" }[e.key];
     if (d) { e.preventDefault(); if (e.repeat && e.timeStamp - pressed < 420) return; pressed = e.timeStamp; if (along) leap(d); else inch(d); }
     else if (to) { e.preventDefault(); go(to); }
     else if (e.key.toLowerCase() === "b" && world.state.grow > 0.5) rebuild();
     else if (e.key.toLowerCase() === "p" && world.state.grow > 0.5) { world.needle(); if (over?.kind === "arm") tag.textContent = armText(); }
-    else if (e.key === " " || e.key.startsWith("Page")) halt();
+    else if (e.key.startsWith("Page")) halt();
   });
   for (const n of ["wheel", "touchmove"]) addEventListener(n, () => { if (ride > 0) halt(); unpick(); world.step(-1); }, { passive: true }); // kereta kembali mengikuti scroll
   canvas.addEventListener("putus", () => { world.stop(); onLost(); });

@@ -20,11 +20,12 @@ const KINDS = [
  *   publik/assets/unggahan/       gambar dan PDF yang diunggah
  *   riwayat/<waktu>.json          versi-versi sebelumnya
  *   pesan.json                    pesan dari formulir kontak
+ *   pembaruan.json                pembaruan dari kode yang sudah diterapkan (updates.js)
  *   kunci                         kunci penanda sesi
  * Hanya folder publik/ yang boleh dibaca pengunjung.
  */
 export function createStore(dir, seedFile) {
-  const live = path.join(dir, "publik/content/site.json"), uploads = path.join(dir, "publik/assets/unggahan"), past = path.join(dir, "riwayat"), mail = path.join(dir, "pesan.json");
+  const live = path.join(dir, "publik/content/site.json"), uploads = path.join(dir, "publik/assets/unggahan"), past = path.join(dir, "riwayat"), mail = path.join(dir, "pesan.json"), updates = path.join(dir, "pembaruan.json");
   const revOf = (raw) => createHash("sha256").update(raw).digest("hex").slice(0, 16);
   /** Ditulis ke berkas sementara dulu, supaya pengunjung tidak pernah menerima isi setengah jadi. */
   async function put(file, data, mode = 0o644) {
@@ -57,6 +58,10 @@ export function createStore(dir, seedFile) {
     }),
     mark: (id, read) => inTurn(async () => { const list = await letters(), x = list.find((m) => m.id === id); if (x) { x.dibaca = read; await saveLetters(list); } return list; }),
     discard: (id) => inTurn(async () => { const list = (await letters()).filter((m) => m.id !== id); await saveLetters(list); return list; }),
+    published: () => existsSync(live),
+    seed: async () => JSON.parse(await readFile(seedFile, "utf8")),
+    /** Daftar pembaruan yang sudah diterapkan; diisi bila `ids` diberikan. */
+    applied: (ids) => (ids ? put(updates, JSON.stringify(ids)) : readFile(updates, "utf8").then(JSON.parse, () => [])),
     async read() {
       const raw = await readFile(existsSync(live) ? live : seedFile, "utf8");
       return { rev: revOf(raw), content: JSON.parse(raw) };

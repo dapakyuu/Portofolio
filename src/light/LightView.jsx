@@ -6,7 +6,7 @@ import { useContent } from "../content/ContentProvider";
 import ContactForm from "../shared/ContactForm";
 import CvMenu from "../shared/CvMenu";
 import { glide } from "../shared/glide";
-import { artOf, kitOf } from "../shared/kits";
+import { artOf, kitOf, townArt } from "../shared/kits";
 import { bits } from "../shared/text";
 import { useMenu } from "../shared/useMenu";
 import { inOrder, KINDS, period } from "../shared/timeline";
@@ -106,7 +106,7 @@ function Hero() {
         </div>
         <Reveal delay={200} className="top-art">
           <i className="vinyl" aria-hidden="true"><i /></i>
-          <img src="assets/ringan/kota.webp" width="1240" height="817" alt="Miniatur kota berisi bangunan untuk tiap project" fetchPriority="high" />
+          <img src={townArt()} width="1240" height="861" alt="Miniatur kota berisi bangunan untuk tiap project" fetchPriority="high" />
         </Reveal>
       </div>
     </section>
