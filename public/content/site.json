@@ -126,13 +126,34 @@
       ]
     },
     {
-      "id": "game-jaringan",
-      "title": "Game & Jaringan",
-      "description": "Merancang game 2D dengan Godot Engine, serta tersertifikasi MTCNA di bidang jaringan komputer.",
+      "id": "game-development",
+      "title": "Game Development",
+      "description": "Merancang game 2D dengan Godot Engine, mulai dari alur permainan sampai logika di balik karakternya.",
       "tools": [
         "Godot Engine",
+        "GDScript"
+      ]
+    },
+    {
+      "id": "jaringan-komputer",
+      "title": "Jaringan Komputer",
+      "description": "Mengonfigurasi jaringan komputer dengan perangkat MikroTik, serta tersertifikasi MTCNA.",
+      "tools": [
         "MikroTik",
         "Networking"
+      ]
+    },
+    {
+      "id": "iot-dan-embedded",
+      "title": "IoT & Embedded System",
+      "description": "Memprogram ESP32 dan Arduino untuk membaca sensor, mengendalikan motor, dan mengirim data lewat MQTT atau Telegram.",
+      "tools": [
+        "C++",
+        "Arduino",
+        "ESP32",
+        "PlatformIO",
+        "MQTT",
+        "FreeRTOS"
       ]
     }
   ],
@@ -431,14 +452,47 @@
       "fx": "compass"
     },
     {
+      "id": "deteksi-rambu-dilarang-parkir",
+      "title": "Deteksi Rambu Dilarang Parkir",
+      "description": "Model computer vision yang mengenali rambu dilarang parkir pada foto. Dilatih dengan YOLOv8 memakai 727 foto, dengan mAP50 99,2% pada 210 foto uji.",
+      "image": "assets/projects/rambu.webp",
+      "category": "AI",
+      "tech": [
+        "Python",
+        "YOLOv8",
+        "Roboflow",
+        "Google Colab"
+      ],
+      "github": "https://github.com/dapakyuu/ComputerVision-NoParking",
+      "color": "#a81e2d",
+      "fx": "patrol"
+    },
+    {
+      "id": "prediksi-nilai-air-bersih",
+      "title": "Prediksi Nilai Air Bersih",
+      "description": "Regresi linear yang memprediksi nilai air bersih enam provinsi di Pulau Jawa sampai 2033, berdasarkan data tahun 2013 sampai 2022.",
+      "image": "assets/projects/air-bersih.webp",
+      "category": "AI",
+      "tech": [
+        "Python",
+        "scikit-learn",
+        "pandas",
+        "Matplotlib"
+      ],
+      "github": "https://github.com/dapakyuu/RegresiLinear_SCA",
+      "color": "#0f8fb3",
+      "fx": "water"
+    },
+    {
       "id": "iot-embedded-system",
       "title": "IoT & Embedded System",
-      "description": "Kumpulan 22 program ESP32: bel pintu berkamera yang kuncinya dibuka lewat Telegram, deteksi suhu, lampu otomatis dari sensor cahaya, pemantauan sensor lewat MQTT, sampai multitask dengan FreeRTOS.",
-      "image": "assets/projects/iot.webp",
+      "description": "Kumpulan 25 program ESP32 dan Arduino: bel pintu berkamera yang kuncinya dibuka lewat Telegram, pemantauan suhu lewat MQTT, lampu otomatis, pengatur kecepatan motor dengan PID, sampai detektor logam.",
+      "image": "assets/projects/iot-embedded.webp",
       "category": "IoT",
       "tech": [
         "C++",
         "PlatformIO",
+        "Arduino",
         "FreeRTOS",
         "MQTT"
       ],

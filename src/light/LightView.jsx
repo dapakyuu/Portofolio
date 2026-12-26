@@ -106,7 +106,7 @@ function Hero() {
         </div>
         <Reveal delay={200} className="top-art">
           <i className="vinyl" aria-hidden="true"><i /></i>
-          <img src={townArt()} width="1240" height="861" alt="Miniatur kota berisi bangunan untuk tiap project" fetchPriority="high" />
+          <img src={townArt()} width="1240" height="792" alt="Miniatur kota berisi bangunan untuk tiap project" fetchPriority="high" />
         </Reveal>
       </div>
     </section>

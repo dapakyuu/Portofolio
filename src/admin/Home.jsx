@@ -24,7 +24,7 @@ export default function Home({ site, diff, letters }) {
           <p>{diff.length ? `${diff.length} perubahan menunggu diterbitkan.` : last ? `Situs terakhir diperbarui ${day.format(last)}.` : "Situs menampilkan isi yang sama dengan di sini."}</p>
           <div className="acts"><button type="button" className="brick" onClick={fresh}>Tambah Project</button><a className="ghost" href="#/riwayat">Tambah Riwayat</a></div>
         </div>
-        <img src={`../${townArt("kota-kecil")}`} width="760" height="528" alt="" />
+        <img src={`../${townArt("kota-kecil")}`} width="760" height="485" alt="" />
       </section>
 
       <div className="pair">

@@ -109,7 +109,7 @@ describe("lagu", () => {
 });
 
 describe("pembaruan dari kode", () => {
-  const dir = mkdtempSync(path.join(tmpdir(), "cms-")), baru = UPDATES[0].add, isi = UPDATES[0].fill;
+  const dir = mkdtempSync(path.join(tmpdir(), "cms-")), baru = UPDATES.flatMap((u) => u.add), isi = UPDATES[0].fill;
   after(() => rmSync(dir, { recursive: true, force: true }));
   test("project baru masuk sekali di tempatnya, isi lain tetap, dan versi lama tersimpan", async () => {
     const store = createStore(dir, seed), lama = site();
@@ -126,6 +126,15 @@ describe("pembaruan dari kode", () => {
     await store.save(rev, content);
     assert.deepEqual(await applyUpdates(store), []);
     assert.deepEqual((await store.read()).content, content);
+  });
+  test("keahlian dipecah di tempatnya, dan kolom yang sudah diubah lewat CMS tidak ditimpa", async () => {
+    const store = createStore(path.join(dir, "pecah"), seed), { renew, split } = UPDATES[1], id = "iot-embedded-system", lama = site(), want = site();
+    lama.skills = [...lama.skills.filter((s) => !split["game-jaringan"].includes(s.id)), { id: "game-jaringan", title: "Game & Jaringan", description: "Lama", tools: [] }];
+    Object.assign(lama.projects.find((p) => p.id === id), renew[id], { description: "Uraian dari CMS" });
+    want.projects.find((p) => p.id === id).description = "Uraian dari CMS";
+    assert.ok(await store.save((await store.read()).rev, lama));
+    await applyUpdates(store);
+    assert.deepEqual((await store.read()).content, want);
   });
   test("situs yang belum pernah menerbitkan tetap memakai isi awal", async () => {
     const kosong = path.join(dir, "kosong"), store = createStore(kosong, seed);

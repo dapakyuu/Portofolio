@@ -105,13 +105,13 @@ export function ledger(L, A) {
   L.part({ drop: 4 }, (g) => g.man(-1.3, 1.3, P, { y: G, ry: -1.9 }).man(-0.4, 0.2, C.teal, { y: G, ry: 2.9, hair: C.brown }).bush(4.9, -1.6, 1, C.leaf, G));
 }
 
-/** IoT & Embedded System: papan sirkuit raksasa; tiap perangkat di atasnya adalah satu program ESP32, daftarnya di papan belakang. */
+/** IoT & Embedded System: papan sirkuit raksasa; tiap perangkat di atasnya adalah satu program ESP32 atau Arduino, daftarnya di papan belakang. */
 export function circuit(L, A) {
   const P = "#12805a", AU = "#e6b84c", K = "#1d2430", MID = "#2aabee";
   const list = A.area(700, 640, (q, w, h) => {
     q.fillStyle = "#0f2b25"; q.fillRect(-4, -4, w + 8, h + 8); q.fillStyle = "#ffffff"; q.textBaseline = "middle"; q.font = '800 54px "Gabarito"'; q.fillText("IoT & Embedded", 34, 54); q.fillStyle = "#1d4a3f"; q.fillRect(34, 96, w - 68, 4);
-    [["Bel Pintu Telegram", C.red], ["Deteksi Suhu DHT11", C.blue], ["Sensor Cahaya BH1750", C.yellow], ["Lampu Otomatis", C.orange], ["Suhu Lewat MQTT", C.lime], ["Laporan ke Telegram", MID], ["Multitask FreeRTOS", C.rose], ["Kontrol LED Serial", C.teal]].forEach(([t, c], i) => { const y = 138 + i * 55; q.fillStyle = c; q.beginPath(); q.arc(54, y, 16, 0, 7); q.fill(); q.fillStyle = "#ffffff"; q.font = '700 43px "Gabarito"'; q.fillText(t, 92, y + 2); });
-    q.fillStyle = "#8fd8bd"; q.font = '700 38px "Gabarito"'; q.fillText("+14 program lainnya", 34, 598);
+    [["Bel Pintu Telegram", C.red], ["Deteksi Suhu DHT11", C.blue], ["Lampu Otomatis", C.yellow], ["Suhu Lewat MQTT", C.lime], ["Multitask FreeRTOS", C.rose], ["Kecepatan Motor PID", C.orange], ["Posisi Motor DC", MID], ["Detektor Logam", C.teal]].forEach(([t, c], i) => { const y = 138 + i * 55; q.fillStyle = c; q.beginPath(); q.arc(54, y, 16, 0, 7); q.fill(); q.fillStyle = "#ffffff"; q.font = '700 43px "Gabarito"'; q.fillText(t, 92, y + 2); });
+    q.fillStyle = "#8fd8bd"; q.font = '700 38px "Gabarito"'; q.fillText("+17 program lainnya", 34, 598);
   });
   const chat = A.area(240, 440, (q, w, h) => {
     q.fillStyle = "#d7e8f3"; q.fillRect(-4, -4, w + 8, h + 8); q.fillStyle = MID; q.fillRect(0, 0, w, 62); q.textBaseline = "middle"; q.fillStyle = "#ffffff"; q.font = '800 32px "Gabarito"'; q.fillText("Bot Rumah", 18, 33);
@@ -119,10 +119,11 @@ export function circuit(L, A) {
     say(80, 130, "", false); q.fillStyle = "#7f94a8"; q.beginPath(); q.roundRect(26, 92, 166, 106, 10); q.fill(); q.fillStyle = "#f0c8a0"; q.beginPath(); q.arc(109, 134, 24, 0, 7); q.fill(); q.fillStyle = C.red; q.beginPath(); q.ellipse(109, 198, 46, 36, 0, Math.PI, 0); q.fill();
     say(226, 54, "/unlock", true); say(296, 54, "Terbuka", false); say(366, 54, "27°C", false);
   });
+  const rpm = A.area(320, 120, (q, w, h) => { q.fillStyle = "#1f49c4"; q.fillRect(-4, -4, w + 8, h + 8); q.fillStyle = "#e8f0ff"; q.textBaseline = "middle"; q.font = '700 50px Consolas, "Courier New", monospace'; q.fillText("RPM=120", 20, 36); q.fillText("PID= 87", 20, 88); });
   const temp = A.area(260, 130, (q, w, h) => { q.fillStyle = "#0c1a2e"; q.fillRect(-4, -4, w + 8, h + 8); q.fillStyle = "#7fe7ff"; q.textAlign = "center"; q.textBaseline = "middle"; q.font = '800 92px "Gabarito"'; q.fillText("27°C", w / 2, h / 2 + 5); });
   L.ground(P);
   L.part({ drop: 3, plan: false }, (g) => { // jalur tembaga dan lubang baut
-    for (const [x, z, w, d] of [[-2.6, -0.3, 0.13, 2.2], [-3.4, -1.35, 1.7, 0.13], [-0.6, -0.9, 0.13, 1.6], [1.2, -1.65, 3.7, 0.13], [2, 1.1, 2.6, 0.13], [-2.9, 1.5, 1.6, 0.13], [3.25, 0.3, 0.13, 1.7]]) g.box(x, G - 0.02, z, w, 0.05, d, AU, { b: 0.01, metal: 0.5, rough: 0.35 });
+    for (const [x, z, w, d] of [[-2.6, -0.3, 0.13, 2.2], [-3.4, -1.35, 1.7, 0.13], [-0.6, -0.9, 0.13, 1.6], [1.2, -1.65, 3.7, 0.13], [0.75, 1.1, 0.6, 0.13], [-2.9, 1.5, 1.6, 0.13], [3.25, 0.3, 0.13, 1.7]]) g.box(x, G - 0.02, z, w, 0.05, d, AU, { b: 0.01, metal: 0.5, rough: 0.35 });
     for (const [x, z] of [[-5.35, -5.2], [5.35, -5.2], [-5.35, 2.1], [5.35, 2.1]]) g.cyl(x, G - 0.02, z, 0.28, 0.07, AU, { seg: 20, metal: 0.5, rough: 0.35 }).cyl(x, G + 0.03, z, 0.14, 0.04, K, { seg: 16 });
   });
   L.part({ drop: 5 }, (g) => { g.box(-3.5, G, -3.6, 3.3, 0.22, 3.2, C.light).box(-3.5, 0.3, -3.7, 2.9, 2.5, 2.7, C.cream).win(-4.35, 1.2, -2.33, 0.75, 0.95).door(-3.05, 0.3, -2.33, 0.95, 1.75, C.brown).wins(-4.97, 1.2, -3.7, 2, 1, 1.2, 1, 0.7, 0.95, { ry: LEFT }); });
@@ -135,13 +136,20 @@ export function circuit(L, A) {
     for (let k = 0; k < 5; k++) q.box(-0.8 + k * 0.4, 0.28, -1.02, 0.1, 0.03, 0.5, AU, { b: 0.005 }); q.box(0, 0.28, -1.28, 1.7, 0.03, 0.1, AU, { b: 0.005 });
     for (const x of [-1.32, 1.32]) for (let k = 0; k < 8; k++) q.box(x, 0, -1.2 + k * 0.34, 0.3, 0.2, 0.14, AU, { b: 0.01, metal: 0.5, rough: 0.35 });
   }));
-  L.part({ drop: 5, turn: 0.4 }, (g) => g.at(-4.15, G, 0.75, FACE * 0.5, (q) => { // sensor suhu DHT11
+  L.part({ drop: 5, turn: 0.4 }, (g) => g.at(-4.65, G, 0, FACE * 0.5, (q) => { // sensor suhu DHT11
     q.box(0, 0, 0, 1.75, 0.2, 1, K).panel(0, 0.3, 0.1, 1.55, 2.1, 0.7, 0.12, "#3aa3e3"); for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) q.box(-0.51 + c * 0.34, 1.05 + r * 0.31, 0.46, 0.22, 0.19, 0.04, "#1c6aa3", { b: 0.01 });
     q.pic(0, 0.67, 0.485, 1.3, 0.55, temp, { glow: 0.4, night: 1 }); for (let k = 0; k < 3; k++) q.cyl(-0.4 + k * 0.4, 0.15, -0.25, 0.05, 0.3, AU, { seg: 8 });
   }));
-  L.part({ at: [2.05, G, 1.15], drop: 5, live: (o, t) => { const s = 1 + 0.05 * Math.sin(t * 2); o.sy *= s; } }, (g) => g.cyl(0, 0, 0, 0.62, 0.22, K, { seg: 28 }).cyl(0, 0.2, 0, 0.32, 0.6, "#c9ced6", { seg: 20, metal: 0.5, rough: 0.3 }).ball(0, 1.42, 0, 0.72, "#ffe9a0", { seg: 28, glow: 0.7, night: 3, rough: 0.2 })); // lampu otomatis
-  [[C.red, 0], [C.yellow, 1], [C.lime, 2], [C.blue, 3]].forEach(([c, k]) => L.part({ at: [0.95 + k * 0.62, G, 2.1], drop: 4 + k * 0.4, plan: false, live: (o, t) => { o.y += 0.16 * Math.max(0, Math.sin(t * 3 - k * 1.57)); } }, (g) => g.cyl(0, 0, 0, 0.2, 0.36, c, { seg: 18, glow: 0.4, night: 2, rough: 0.2 }).dome(0, 0.34, 0, 0.19, c, { seg: 18, glow: 0.4, night: 2, rough: 0.2 })));
+  L.part({ at: [0.95, G, -1.75], drop: 5, live: (o, t) => { const s = 1 + 0.05 * Math.sin(t * 2); o.sy *= s; } }, (g) => g.cyl(0, 0, 0, 0.62, 0.22, K, { seg: 28 }).cyl(0, 0.2, 0, 0.32, 0.6, "#c9ced6", { seg: 20, metal: 0.5, rough: 0.3 }).ball(0, 1.42, 0, 0.72, "#ffe9a0", { seg: 28, glow: 0.7, night: 3, rough: 0.2 })); // lampu otomatis
+  L.part({ drop: 5 }, (g) => g.at(2.2, G, 1.2, 0, (q) => { // Arduino Uno dengan layar LCD
+    q.slab(0, 0.1, 0, 2.7, 0.14, 1.9, 0.14, "#0a7f96", { b: 0.03 }).box(-1.15, 0.22, -0.45, 0.75, 0.38, 0.56, "#c9ced6", { metal: 0.55, rough: 0.3 }).box(-1.15, 0.22, 0.5, 0.65, 0.34, 0.4, K, { b: 0.04 }).box(0.5, 0.22, 0.78, 1.5, 0.1, 0.17, K, { b: 0.02 });
+    q.pic(0.35, 0.246, 0.2, 1.75, 0.5, A.sign("ARDUINO", "#0a7f96", "#ffffff", 3.5, { size: 0.8 }), { rx: -Math.PI / 2 }).box(0.35, 0.2, -0.5, 1.75, 0.2, 0.3, K, { b: 0.02 }).panel(0.35, 0.36, -0.5, 1.95, 0.92, 0.16, 0.06, P).pic(0.35, 0.82, -0.41, 1.7, 0.64, rpm, { glow: 0.5, night: 1.1 });
+  }));
+  L.part({ drop: 6 }, (g) => g.at(3.65, G, -1.15, FACE * 0.6, (q) => q.box(0, 0, 0, 1.5, 0.14, 0.9, C.light, { b: 0.03 }).box(0, 0.1, -0.05, 0.3, 0.55, 0.5, C.slate, { b: 0.03 }).box(-0.15, 0.6, -0.05, 1.5, 0.66, 0.56, C.yellow, { b: 0.08 }).cyl(-0.88, 0.93, -0.05, 0.27, 0.5, "#c9ced6", { rz: Math.PI / 2, seg: 18, metal: 0.5, rough: 0.3 }))); // motor DC
+  L.part({ at: [3.65 + 0.4 * Math.cos(FACE * 0.6) + 0.3 * Math.sin(FACE * 0.6), G + 0.93, -1.15 - 0.4 * Math.sin(FACE * 0.6) + 0.3 * Math.cos(FACE * 0.6)], drop: 6, plan: false, turn: 0, live: (o, t) => { o.rz -= t * 1.6; } }, (g) => { g.cyl(0, 0, 0, 0.6, 0.14, K, { rx: Math.PI / 2, seg: 30 }); for (let k = 0; k < 6; k++) g.at(0, 0, 0.15, 0, (q) => q.box(0, 0.16, 0, 0.12, 0.34, 0.03, C.white, { b: 0.005 }), 0, k * Math.PI / 3); g.cyl(0, 0, 0.13, 0.1, 0.08, C.gold, { rx: Math.PI / 2, seg: 14 }); });
+  L.part({ at: [-2.6, G + 0.55, 1.1], drop: 5, plan: false, live: (o, t) => { o.ry += 0.32 * Math.sin(t * 1.3); } }, (g) => g.at(0, 0, 0, 0, (q) => q.cyl(0, 0, 0, 0.045, 1.05, C.slate, { seg: 10 }).box(0, 0.05, 0, 0.16, 0.2, 0.22, C.orange, { b: 0.03 }), 2.02).tor(0, -0.44, 1.1, 0.36, 0.07, C.orange, { rx: Math.PI / 2, seg: 28 }).tor(0, -0.44, 1.1, 0.16, 0.04, C.orange, { rx: Math.PI / 2, seg: 20 })); // detektor logam
+  L.part({ drop: 4, plan: false }, (g) => g.cyl(-2.5, G - 0.02, 2.3, 0.2, 0.08, C.gold, { seg: 20, metal: 0.6, rough: 0.25 }));
   L.part({ at: [4.45, G + 0.1, 0.9], drop: 7, turn: 0.8, live: (o, t) => { o.y += 0.08 + 0.08 * Math.sin(t * 1.6); } }, (g) => g.at(0, 0, 0, FACE * 0.6, (q) => q.panel(0, 0, 0, 1.6, 2.75, 0.18, 0.2, K).pic(0, 1.375, 0.12, 1.4, 2.56, chat, { glow: 0.25, night: 0.8, rough: 0.25 })));
   L.trim([-5.3, 5.4], []);
-  L.part({ drop: 4 }, (g) => g.man(-2.6, -1.5, C.teal, { y: G, ry: 2.9 }).man(3.1, 2.15, C.rose, { y: G, ry: -2.4, hair: C.brown }));
+  L.part({ drop: 4 }, (g) => g.man(-2.6, 0.95, C.teal, { y: G }).man(3.6, 2.2, C.rose, { y: G, ry: -2.4, hair: C.brown }));
 }

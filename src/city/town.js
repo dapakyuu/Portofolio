@@ -5,6 +5,7 @@ import * as a from "./lots-a.js";
 import * as b from "./lots-b.js";
 import * as c from "./lots-c.js";
 import * as d from "./lots-d.js";
+import * as e from "./lots-e.js";
 import * as t from "./lots-town.js";
 import { createCrate } from "./crate.js";
 import { autoMini } from "./auto.js";
@@ -16,6 +17,7 @@ export const MODELS = {
   gacha: b.capsule, manga: b.manga, live: b.bell, pixel: b.castle, bounce: b.hall, window: b.desktop,
   compass: c.mosque, cipher: c.vault, rating: c.raccoon, notify: c.handset, chat: c.radio,
   cargo: d.cargo, observatory: d.observatory, ledger: d.ledger, circuit: d.circuit,
+  patrol: e.patrol, water: e.water,
 };
 export const STEP = SIZE + 0.16;
 
@@ -116,11 +118,15 @@ export function createTown(site, atlas, uniforms, { ratio, ratioRail = ratio, T,
   halo.material = new THREE.MeshBasicMaterial({ map: atlas.texture, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   for (const p of every) p.geo = null;
 
-  // tata letak kota: bangunan tertinggi di belakang, alun-alun di tengah depan
-  const front = lots.find((l) => l.id === "alun"), rest = lots.filter((l) => l !== front).sort((x, y) => y.height - x.height), cells = [];
+  // tata letak kota: bangunan tertinggi di belakang, alun-alun di tengah depan, taman tersebar di pinggir baris yang berbeda
+  const front = lots.find((l) => l.id === "alun"), parks = lots.filter((l) => /^taman\d+$/.test(l.id)), rest = lots.filter((l) => l !== front && !parks.includes(l)).sort((x, y) => y.height - x.height), cells = [];
   for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) cells.push([q, r]);
   const mid = (cols - 1) / 2, middle = cells.findIndex(([q, r]) => q === Math.floor(mid) && r === rows - 1);
   cells.splice(middle, 1); front.cell = [Math.floor(mid) - mid, (rows - 1) / 2];
+  parks.forEach((l, k) => {
+    const r = rows - 1 - (k % Math.max(1, rows - 1)), side = Math.floor(k / 2) % cols, q = k % 2 ? side : cols - 1 - side, i = cells.findIndex((c) => c[0] === q && c[1] === r);
+    const [cell] = cells.splice(i < 0 ? cells.length - 1 : i, 1); l.cell = [cell[0] - mid, cell[1] - (rows - 1) / 2];
+  });
   rest.forEach((l, k) => { l.cell = [cells[k][0] - mid, cells[k][1] - (rows - 1) / 2]; });
   return { lots, trays, cars, tray, crate, rail, solid, clear, halo, rows, cols, size: [W + 1.4, D + 1.4] };
 }
