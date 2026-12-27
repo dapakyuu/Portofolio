@@ -254,6 +254,22 @@
       "fx": "cargo"
     },
     {
+      "id": "ai-hub",
+      "title": "AI Hub",
+      "description": "Dashboard lokal untuk memimpin beberapa AI (Claude, Codex, Copilot) di satu project. Tugas, keputusan, dan aturan project dibagi lewat MCP. Tiap AI bekerja di folder terpisah, lalu hasilnya digabung otomatis dengan Git.",
+      "image": "assets/projects/ai-hub.webp",
+      "category": "AI",
+      "tech": [
+        "Node.js",
+        "JavaScript",
+        "MCP",
+        "Git Worktree"
+      ],
+      "github": "https://github.com/dapakyuu/AI-Hub",
+      "color": "#256f68",
+      "fx": "hub"
+    },
+    {
       "id": "ai-powered-interview-assessment-system",
       "title": "AI-Powered Interview Assessment System",
       "description": "Aplikasi web yang menilai kemampuan kandidat melalui wawancara berbasis AI serta analisis multimodal. Project ini terpilih sebagai Best Capstone Project di program Studi Independen ASAH by Dicoding.",

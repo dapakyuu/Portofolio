@@ -83,3 +83,52 @@ export function water(L, A) {
   L.trim([-5.3, 5.4], [[4.95, 1, 1.05]]);
   L.part({ drop: 4 }, (g) => g.man(-2.85, 1.7, C.coral, { y: G, ry: -1.3, hair: C.brown }).man(2.6, 1.25, C.teal, { y: G, ry: 2.7 }).man(3.4, 1.45, C.gold, { y: G, ry: 3.6, hair: C.brown }).bush(4.4, 1.9, 0.8, C.pine));
 }
+
+/** AI Hub: gedung pusat memegang tugas dan konteks, empat robot AI mengerjakannya, lalu hasilnya digabung ke satu project. */
+export function hub(L, A) {
+  const T = "#256f68", D = "#17453f", P = "#f6c896", K = "#17302e", X = [-4.35, -2.45, -0.55, 1.35], ai = [["Claude", "#d98650"], ["Claude2", "#4fa59b"], ["Codex", "#97a552"], ["Copilot", "#c9706c"]], ABC = "ABCD";
+  const peaks = (q, w, h) => { q.fillStyle = P; q.beginPath(); q.arc(w * 0.67, h * 0.33, w * 0.115, 0, 7); q.fill(); q.fillStyle = "#e6f2ee"; q.beginPath(); [[0.1, 0.79], [0.35, 0.44], [0.52, 0.66], [0.65, 0.49], [0.92, 0.79]].forEach(([x, y]) => q.lineTo(w * x, h * y)); q.fill(); };
+  const mark = A.area(240, 240, (q, w, h) => { q.fillStyle = T; q.fillRect(-4, -4, w + 8, h + 8); peaks(q, w, h); });
+  const screen = A.area(840, 500, (q, w, h) => {
+    const sky = q.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, "#a5cbce"); sky.addColorStop(0.55, "#f2d6b2"); sky.addColorStop(0.75, "#a9c0b1"); q.fillStyle = sky; q.fillRect(-4, -4, w + 8, h + 8);
+    [["#7ba497", 300], ["#4d8078", 372], ["#2f6b65", 440]].forEach(([c, y], k) => { q.fillStyle = c; q.beginPath(); q.moveTo(-4, h + 4); for (let x = -4; x <= w + 8; x += 12) q.lineTo(x, y + 24 * Math.sin(x * 0.011 + k * 2.1) + 9 * Math.sin(x * 0.03 + k)); q.lineTo(w + 8, h + 4); q.fill(); });
+    q.fillStyle = "#edf6f3"; q.fillRect(-4, -4, w + 8, 54); q.save(); q.translate(14, 4); q.fillStyle = T; q.beginPath(); q.roundRect(0, 0, 42, 42, 10); q.fill(); peaks(q, 42, 42); q.restore(); q.textBaseline = "middle"; q.textAlign = "left"; q.fillStyle = K; q.font = '800 34px "Gabarito"'; q.fillText("AI Hub", 68, 27);
+    const pane = (x, y, a, b, c) => { q.fillStyle = "#f7fbf9"; q.beginPath(); q.roundRect(x, y, a, b, 14); q.fill(); q.fillStyle = c; q.beginPath(); q.roundRect(x, y, a, 52, [14, 14, 0, 0]); q.fill(); };
+    pane(16, 66, 236, 418, "#35545c"); q.fillStyle = "#ffffff"; q.font = '800 32px "Gabarito"'; q.fillText("Tugas", 34, 93);
+    ai.forEach(([, c], k) => { const y = 136 + k * 86; q.fillStyle = "#e3eeea"; q.beginPath(); q.roundRect(28, y, 212, 72, 12); q.fill(); q.fillStyle = c; q.beginPath(); q.roundRect(38, y + 11, 50, 50, 11); q.fill(); q.fillStyle = "#ffffff"; q.textAlign = "center"; q.font = '800 36px "Gabarito"'; q.fillText(ABC[k], 63, y + 38); q.textAlign = "left"; q.fillStyle = "#b9cdc7"; q.fillRect(102, y + 20, 120, 11); q.fillRect(102, y + 42, 84, 11); });
+    ai.forEach(([n, c], k) => { const x = 268 + (k % 2) * 286, y = 66 + (k >> 1) * 213; pane(x, y, 270, 205, c); q.fillStyle = "#ffffff"; q.font = '800 32px "Gabarito"'; q.fillText(n, x + 18, y + 27); q.fillStyle = "#cfe2dc"; q.beginPath(); q.roundRect(x + 130, y + 66, 124, 34, 10); q.fill(); q.fillStyle = "#b9cdc7"; [214, 176, 198].forEach((l, i) => q.fillRect(x + 18, y + 116 + i * 27, l * (1 - 0.06 * k), 11)); });
+  });
+  L.ground("#dbe5de", [[4.75, -4.75, 1.6, 1.5], [4.85, -1.95, 1.4, 1.3]]);
+  L.part({ drop: 5 }, (g) => g.box(-0.6, G, -4.1, 8.9, 0.26, 2.7, D).box(-0.6, 0.34, -4.1, 8.6, 1.95, 2.4, C.white).box(-0.6, 0.34, -4.1, 8.68, 0.34, 2.48, T).wins(-0.6, 1.05, -2.88, 5, 1, 1.72, 1, 1.15, 0.85, { bar: false }).wins(-4.92, 1.05, -4.1, 2, 1, 1.05, 1, 0.7, 0.85, { ry: LEFT }));
+  L.part({ drop: 6, plan: false }, (g) => g.slab(-0.6, 2.27, -4.1, 9, 0.24, 2.8, 0.3, T).box(-4.2, 2.49, -4.3, 1, 0.42, 0.8, C.light).box(-4.2, 2.9, -4.3, 0.86, 0.1, 0.66, C.slate));
+  L.part({ drop: 8, plan: false }, (g) => { for (const x of [-1.35, 2.25]) g.box(x, 2.48, -4.45, 0.26, 0.7, 0.3, C.slate, { b: 0.03 }); g.panel(0.45, 2.9, -4.2, 6.75, 4.14, 0.3, 0.24, D).pic(0.45, 4.97, -4.03, 6.45, 3.84, screen, { glow: 0.32, night: 0.85, rough: 0.35 }); });
+  L.part({ at: [-4.2, 2.95, -4.3], drop: 9, plan: false, live: (o, t) => { o.ry += 0.16 * Math.sin(t * 0.7); } }, (g) => g.cyl(0, 0, 0, 0.1, 0.75, C.slate, { seg: 12 }).panel(0, 0.6, 0, 1.95, 1.95, 0.3, 0.42, T, { b: 0.06 }).pic(0, 1.575, 0.158, 1.58, 1.58, mark, { glow: 0.2, night: 0.8 }));
+  L.part({ drop: 3, plan: false }, (g) => X.forEach((x, k) => g.box(x, G - 0.02, -1.98, 0.3, 0.1, 1.95, ai[k][1], { b: 0.02, glow: 0.25, night: 1.2 }))); // jalur konteks dari pusat
+  X.forEach((x, k) => {
+    const c = ai[k][1];
+    L.part({ at: [x, 0.23, -2.6], drop: 3, plan: false, live: (o, t) => { const q = (t * 0.45 + k * 0.27) % 1; o.z += 1.35 * q; o.s *= Math.min(1, 7 * q, 7 * (1 - q)) || 0.001; } }, (g) => g.ball(0, 0, 0, 0.15, C.white, { seg: 14, glow: 0.7, night: 2.4 }));
+    L.part({ at: [x, G, -0.62], drop: 5, live: (o, t) => { o.y += 0.05 * Math.max(0, Math.sin(t * 3 + k * 1.6)); o.ry += 0.1 * Math.sin(t * 0.9 + k * 2); } }, (g) => { // robot
+      g.cyl(0, 0, 0, 0.62, 0.16, C.slate, { seg: 28 }).cyl(0, 0.14, 0, 0.34, 0.3, C.light, { seg: 20 }).slab(0, 0.42, 0, 1.12, 0.92, 0.8, 0.24, c, { b: 0.08, rough: 0.4 }).cyl(0, 1.32, 0, 0.2, 0.16, C.slate, { seg: 16 });
+      g.slab(0, 1.46, 0, 1.3, 0.92, 0.92, 0.28, C.white, { b: 0.1, rough: 0.35 }).panel(0, 1.6, 0.47, 1.02, 0.62, 0.08, 0.18, K, { b: 0.02 }); for (const s of [-1, 1]) g.ball(s * 0.24, 1.92, 0.51, 0.11, "#bff3e6", { seg: 14, sy: 1.25, glow: 0.9, night: 2.4 }).cyl(s * 0.65, 1.92, 0, 0.17, 0.12, c, { rz: Math.PI / 2, seg: 18 });
+      g.cyl(0, 2.36, 0, 0.04, 0.32, C.slate, { seg: 8, b: 0.01 }).ball(0, 2.74, 0, 0.12, c, { seg: 14, glow: 0.5, night: 2 });
+    });
+    L.part({ at: [x, 1.18, -0.55], drop: 6, plan: false, live: (o, t, q) => { o.rx += q * (0.16 + 0.24 * Math.sin(t * 3 + k * 1.6)); } }, (g) => { for (const s of [-1, 1]) g.ball(s * 0.68, 0, 0, 0.17, C.light, { seg: 14 }).cyl(s * 0.68, 0, 0, 0.1, 0.78, c, { rx: Math.PI / 2 + 0.35, seg: 14 }).ball(s * 0.68, -0.29, 0.76, 0.17, C.slate, { seg: 14 }); });
+  });
+  const y0 = 0.72, z0 = 0.72, from = -5.1, len = 7.7;
+  L.part({ drop: 4 }, (g) => { // ban berjalan
+    for (const x of [-4.8, -2.9, -1, 0.9, 2.5]) g.box(x, G, z0, 0.24, 0.42, 0.8, C.slate, { b: 0.03 }); g.slab(-1.15, 0.46, z0, 8.3, 0.22, 1.12, 0.11, K).box(-1.15, 0.5, z0 + 0.55, 8, 0.12, 0.06, T, { b: 0.01 });
+    X.forEach((x, k) => g.pic(x, 0.27, z0 + 0.59, 1.5, 0.34, A.sign(ai[k][0], ai[k][1], "#ffffff", 4.4, { size: 0.8 }), { night: 0.4 }).box(x, G, z0 + 0.53, 1.56, 0.35, 0.09, ai[k][1], { b: 0.02 }));
+  });
+  X.forEach((x, k) => L.part({ at: [x, y0, z0], drop: 5, plan: false, live: (o, t, q) => { const u = ((x - from) / len + t * 0.045) % 1; o.x += q * (from + u * len - x); o.s *= 1 - q + q * Math.min(1, 14 * u, 14 * (1 - u)) || 0.001; } }, (g) => // kartu tugas
+    g.at(0, 0, 0, 0, (w) => w.panel(0, 0, 0, 0.82, 0.86, 0.2, 0.14, ai[k][1]).pic(0, 0.43, 0.106, 0.66, 0.7, A.sign(ABC[k], ai[k][1], "#ffffff", 0.95, { size: 0.86 }), { night: 0.4 }), -0.12)));
+  L.part({ drop: 6 }, (g) => { // semua hasil bertemu di satu project
+    g.box(3.95, G, 0.3, 2.5, 0.22, 2.3, D).box(3.95, 0.3, 0.3, 2.25, 1.75, 2.05, T).box(2.81, 0.62, z0, 0.12, 1.12, 1.15, K, { b: 0.02 }).panel(3.95, 0.72, 1.36, 1.95, 0.86, 0.1, 0.1, C.white).pic(3.95, 1.15, 1.42, 1.8, 0.72, A.sign("main", C.white, T, 2.5, { size: 0.86 }), { night: 0.5 });
+  });
+  L.part({ drop: 7, plan: false }, (g) => { // cabang git: empat garis menyatu
+    g.slab(3.95, 2.03, 0.3, 2.45, 0.2, 2.25, 0.2, C.white); const o = { rx: Math.PI / 2, seg: 20, glow: 0.25, night: 1 }, bar = (x, y, l, a, c) => g.at(x, y, 0.3, 0, (q) => q.box(l / 2, -0.08, 0, l, 0.16, 0.16, c, { b: 0.04, glow: 0.25, night: 1 }), 0, a);
+    bar(3.15, 2.5, 2, 0, T); g.box(3.95, 2.2, 0.3, 0.2, 0.3, 0.2, C.slate); [[3.15, 3.7, ai[0][1]], [3.15, 3.1, ai[2][1]]].forEach(([x, y, c]) => { bar(x, y, 0.75, 0, c); const a = Math.atan2(2.5 - y, 0.85); bar(x + 0.72, y, 0.88 / Math.cos(a), a, c); g.cyl(x, y, 0.15, 0.24, 0.3, c, o); });
+    g.cyl(3.15, 2.5, 0.15, 0.24, 0.3, T, o).cyl(4.95, 2.5, 0.1, 0.36, 0.4, C.leaf, o).at(4.95, 2.47, 0.53, 0, (q) => q.box(-0.1, -0.04, 0, 0.2, 0.08, 0.05, C.white, { rz: -0.75, b: 0.01 }).box(0.07, 0.02, 0, 0.32, 0.08, 0.05, C.white, { rz: 0.85, b: 0.01 }));
+  });
+  L.trim([-5.3, 5.4], [[4.8, -4.7, 1.15, 1], [4.95, -1.95, 0.85]]);
+  L.part({ drop: 4 }, (g) => g.man(2.8, 2.2, C.navy, { y: G, ry: -2.4, hair: C.brown }).bush(3.7, -2, 0.8, C.pine, G).bush(4.1, 2.05, 0.65, C.leaf, G)); // satu orang memimpin semuanya
+}

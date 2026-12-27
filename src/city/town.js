@@ -17,7 +17,7 @@ export const MODELS = {
   gacha: b.capsule, manga: b.manga, live: b.bell, pixel: b.castle, bounce: b.hall, window: b.desktop,
   compass: c.mosque, cipher: c.vault, rating: c.raccoon, notify: c.handset, chat: c.radio,
   cargo: d.cargo, observatory: d.observatory, ledger: d.ledger, circuit: d.circuit,
-  patrol: e.patrol, water: e.water,
+  patrol: e.patrol, water: e.water, hub: e.hub,
 };
 export const STEP = SIZE + 0.16;
 

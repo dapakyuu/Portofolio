@@ -30,6 +30,7 @@ export const UPDATES = [
     },
     split: { "game-jaringan": ["game-development", "jaringan-komputer", "iot-dan-embedded"] },
   },
+  { id: "2026-12-ai-hub", add: ["ai-hub"] },
 ];
 
 function apply({ add = [], fill = {}, renew = {}, split = {} }, site, seed) {
