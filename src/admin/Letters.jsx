@@ -1,10 +1,9 @@
 import { useState } from "react";
 import { FaWhatsapp } from "react-icons/fa";
 import { HiMail } from "react-icons/hi";
+import { phone } from "../../server/letter.js";
 
 const day = new Intl.DateTimeFormat("id-ID", { dateStyle: "long", timeStyle: "short" });
-/** Nomor Indonesia ditulis 08…, sedangkan WhatsApp memakai 628…. */
-const phone = (v = "") => { const d = v.replace(/\D/g, "").replace(/^0/, "62").replace(/^8/, "628"); return d.length > 8 ? d : null; };
 
 function Letter({ x, act }) {
   const [sure, setSure] = useState(false), wa = phone(x.telepon);

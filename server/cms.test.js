@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, before, describe, test } from "node:test";
 import { createCms } from "./app.js";
+import { letterMail } from "./letter.js";
 import { createMailer } from "./mailer.js";
 import { hashPassword } from "./password.js";
 import { check, KITS, slugOf } from "./schema.js";
@@ -235,6 +236,16 @@ describe("API", () => {
     clock += 13 * 3600e3;
     assert.equal((await call("GET", "/api/konten")).status, 401);
   });
+});
+
+test("isi email aman dari HTML titipan", () => {
+  const m = letterMail({ nama: "<img src=x onerror=1>", email: 'a"b@x.test', telepon: "0812 3456 789", pesan: "Baris 1\n<script>x</script>", waktu: 0 }, "https://situs.test");
+  assert.ok(!/<img src=x|<script|a"b@/.test(m.html));
+  assert.match(m.html, /Baris 1<br>&#60;script/);
+  assert.match(m.html, /wa\.me\/628123456789"/);
+  assert.match(m.html, /1 Januari 1970/);
+  assert.match(m.text, /<script>x<\/script>/);
+  assert.ok(!letterMail({ nama: "A", email: "a@x.test", telepon: "", pesan: "x", waktu: 0 }, "https://situs.test").html.includes("wa.me"));
 });
 
 test("pesan diteruskan ke email, dan yang gagal dicoba lagi", async () => {

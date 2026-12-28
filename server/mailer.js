@@ -1,6 +1,7 @@
 import { createPublicKey } from "node:crypto";
 import { resolveMx } from "node:dns/promises";
 import nodemailer from "nodemailer";
+import { letterMail } from "./letter.js";
 
 const MINUTE = 60e3, WAIT = [1, 5, 30, 120, 360, 720].map((m) => m * MINUTE), SELECTOR = "porto";
 
@@ -32,8 +33,7 @@ export function createMailer({ store, from, to, helo, now = Date.now, mx = resol
   const send = (x) => through((line) => line.sendMail({
     from: { name: "Portofolio Daffa", address: from }, to, replyTo: { name: x.nama, address: x.email },
     messageId: `<${x.id}@${domain}>`, date: new Date(x.waktu),
-    subject: `Pesan dari ${x.nama} lewat portofolio`,
-    text: `${x.pesan}\n\n--\nNama: ${x.nama}\nEmail: ${x.email}\n${x.telepon ? `Telepon: ${x.telepon}\n` : ""}\nBalas email ini untuk langsung menjawab pengirimnya.\n`,
+    ...letterMail(x, `https://${domain}`),
   }));
 
   async function run() {
