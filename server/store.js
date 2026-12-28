@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, generateKeyPairSync, randomBytes } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -22,6 +22,7 @@ const KINDS = [
  *   pesan.json                    pesan dari formulir kontak
  *   pembaruan.json                pembaruan dari kode yang sudah diterapkan (updates.js)
  *   kunci                         kunci penanda sesi
+ *   dkim                          kunci tanda tangan email
  * Hanya folder publik/ yang boleh dibaca pengunjung.
  */
 export function createStore(dir, seedFile) {
@@ -57,6 +58,8 @@ export function createStore(dir, seedFile) {
       return true;
     }),
     mark: (id, read) => inTurn(async () => { const list = await letters(), x = list.find((m) => m.id === id); if (x) { x.dibaca = read; await saveLetters(list); } return list; }),
+    /** Mencatat hasil pengiriman pesan ke email (mailer.js). */
+    posted: (id, surel) => inTurn(async () => { const list = await letters(), x = list.find((m) => m.id === id); if (x) { x.surel = surel; await saveLetters(list); } }),
     discard: (id) => inTurn(async () => { const list = (await letters()).filter((m) => m.id !== id); await saveLetters(list); return list; }),
     published: () => existsSync(live),
     seed: async () => JSON.parse(await readFile(seedFile, "utf8")),
@@ -105,5 +108,12 @@ export function createStore(dir, seedFile) {
       await put(file, made, 0o600);
       return made;
     },
+    dkim: () => inTurn(async () => {
+      const file = path.join(dir, "dkim"), old = await readFile(file, "utf8").catch(() => null);
+      if (old) return old;
+      const made = generateKeyPairSync("rsa", { modulusLength: 2048 }).privateKey.export({ type: "pkcs8", format: "pem" });
+      await put(file, made, 0o600);
+      return made;
+    }),
   };
 }

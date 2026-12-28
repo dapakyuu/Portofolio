@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, before, describe, test } from "node:test";
 import { createCms } from "./app.js";
+import { createMailer } from "./mailer.js";
 import { hashPassword } from "./password.js";
 import { check, KITS, slugOf } from "./schema.js";
 import { readLink, songsFrom, tidy } from "./songs.js";
@@ -234,4 +235,37 @@ describe("API", () => {
     clock += 13 * 3600e3;
     assert.equal((await call("GET", "/api/konten")).status, 401);
   });
+});
+
+test("pesan diteruskan ke email, dan yang gagal dicoba lagi", async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "surel-")), store = createStore(dir, seed), sent = [], used = [];
+  let t = Date.now(), down = true;
+  const transport = (o) => { used.push(o); return { close() {}, sendMail: async (m) => { if (down) throw new Error("mati"); sent.push(m); } }; };
+  const mailer = createMailer({ store, from: "pesan@situs.test", to: "pemilik@tujuan.test", helo: "vps.test", now: () => t, transport, mx: async () => [{ exchange: "b", priority: 20 }, { exchange: "a", priority: 5 }] });
+  try {
+    await store.receive({ nama: "Lama", email: "l@x.test", pesan: "sebelum ada email" });
+    await store.receive({ nama: "Rani", email: "rani@x.test", pesan: "Halo", surel: { coba: 0, lagi: t } });
+    await mailer.run();
+    let x = (await store.mail())[0].surel;
+    assert.deepEqual([used.map((o) => o.host), x.coba, x.galat, x.lagi], [["a", "b"], 1, "mati", t + 60e3]);
+    down = false;
+    await mailer.run(); // belum waktunya
+    assert.equal(sent.length, 0);
+    t += 61e3;
+    await mailer.run();
+    await mailer.run(); // yang sudah terkirim tidak dikirim lagi
+    assert.deepEqual(sent.map((m) => [m.to, m.from.address, m.replyTo.address]), [["pemilik@tujuan.test", "pesan@situs.test", "rani@x.test"]]);
+    assert.ok((await store.mail())[0].surel.terkirim);
+    down = true;
+    await store.receive({ nama: "Budi", email: "b@x.test", pesan: "Hai", surel: { coba: 0, lagi: t } });
+    for (let i = 0; i < 9; i++) { await mailer.run(); t += 24 * 3600e3; }
+    x = (await store.mail())[0].surel;
+    assert.deepEqual([x.coba, x.lagi], [7, undefined]);
+    const s = await mailer.status();
+    assert.match(s.dkim.isi, /^v=DKIM1; k=rsa; p=MII/);
+    assert.equal(s.dkim.nama, "porto._domainkey.situs.test");
+    assert.ok(!JSON.stringify(s).includes("pemilik"));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

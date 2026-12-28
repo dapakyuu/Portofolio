@@ -53,6 +53,10 @@ services:
     environment:
       # Dibuat dengan `npm run cms:sandi`, disimpan sebagai secret di GitHub
       CMS_PASSWORD_HASH: ${CMS_PASSWORD_HASH:-}
+      # Pesan pengunjung diteruskan ke email. Tujuannya disimpan sebagai secret CMS_EMAIL di GitHub.
+      SUREL_KE: ${CMS_EMAIL:-}
+      SUREL_DARI: pesan@daffa.forensa.tech
+      SUREL_HELO: srv1918012.hstgr.cloud # harus sama dengan reverse DNS milik IP VPS
     labels:
       # Hanya boleh dicapai lewat Nginx di atas, jangan dibuatkan alamat sendiri oleh Traefik
       - "traefik.enable=false"

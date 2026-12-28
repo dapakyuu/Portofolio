@@ -19,10 +19,11 @@ class Refuse extends Error {
 
 /**
  * API untuk halaman /admin. Bentuknya middleware (req, res, next), jadi dipakai server produksi (index.js) dan `npm run dev`.
+ * mailer: penerus pesan ke email (mailer.js); tanpa ini pesan hanya masuk dashboard.
  * serveFiles: ikut menyajikan isi situs dan unggahan. Di produksi tugas itu milik Nginx.
  */
-export function createCms({ dir, seed, passwordHash, secure = true, serveFiles = false, now = Date.now, ask = fetch }) {
-  const store = createStore(dir, seed), failures = new Map(), senders = new Map();
+export function createCms({ dir, seed, passwordHash, secure = true, serveFiles = false, now = Date.now, ask = fetch, store = createStore(dir, seed), mailer = null }) {
+  const failures = new Map(), senders = new Map();
   let checking = 0;
   /** Dibaca tiap kali supaya sandi yang baru dibuat di komputer lokal langsung berlaku. */
   const hash = () => {
@@ -98,7 +99,9 @@ export function createCms({ dir, seed, passwordHash, secure = true, serveFiles =
     if (clean(data.situs, 200)) return { terkirim: true }; // kolom tersembunyi terisi: robot
     const letter = { nama: clean(data.nama, 120), email: clean(data.email, 160), telepon: clean(data.telepon, 40), pesan: clean(data.pesan, 5000) };
     if (!letter.nama || !letter.pesan || !/^[^\s@]+@[^\s@]+$/.test(letter.email)) { seen.count--; throw new Refuse(422, "Nama, email, dan pesan wajib diisi dengan benar."); }
+    if (mailer) letter.surel = { coba: 0, lagi: t };
     if (!(await store.receive(letter))) throw new Refuse(503, "Kotak pesan sedang penuh.");
+    mailer?.run().catch((e) => console.error(e)); // tidak ditunggu: pesannya sudah aman tersimpan
     return { terkirim: true };
   }
 
@@ -142,6 +145,7 @@ export function createCms({ dir, seed, passwordHash, secure = true, serveFiles =
   async function api(req, res, url) {
     const route = `${req.method} ${url.pathname}`;
     if (route === "GET /api/sehat") return { ok: true };
+    if (route === "GET /api/surel") return mailer ? mailer.status() : { aktif: false };
     // Formulir di situs lain tidak bisa memasang header ini, jadi tidak bisa menitip perintah memakai sesi admin.
     if (req.method !== "GET" && req.headers["x-cms"] !== "1") throw new Refuse(403, "Permintaan ditolak.");
     if (route === "GET /api/sesi") return { masuk: await signedIn(req), siap: !!hash() };

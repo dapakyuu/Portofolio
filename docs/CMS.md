@@ -45,11 +45,16 @@ di situs. Paling banyak 24 kejadian.
 
 ## Pesan pengunjung
 
-Formulir kontak mengirim ke dua tempat sekaligus: email (lewat EmailJS) dan halaman **Pesan**. Pengiriman
-dianggap berhasil bila salah satunya sampai.
+Pesan dari formulir kontak disimpan di halaman **Pesan**, lalu server CMS meneruskannya ke email langsung
+dari VPS (`server/mailer.js`), dengan pengirim `pesan@daffa.forensa.tech`. Tombol balas di email langsung
+menuju pengunjungnya.
 
-- Alamat email tujuan diatur di https://dashboard.emailjs.com, di kolom "To Email" pada template
-  `template_j0lt5sd`.
+- Alamat tujuan disimpan sebagai secret `CMS_EMAIL` di GitHub. Setelah diganti, deploy ulang. Tanpa secret
+  ini, pesan hanya masuk ke dashboard.
+- Yang gagal terkirim dicoba lagi otomatis sampai enam kali dalam sekitar 21 jam. Penyebabnya tertulis di pesannya.
+- DNS `forensa.tech` di hPanel memerlukan dua record TXT supaya email tidak dianggap spam: `daffa` (SPF) berisi
+  `v=spf1 ip4:187.52.122.64 -all`, dan `porto._domainkey.daffa` (DKIM) yang isinya ada di
+  https://daffa.forensa.tech/api/surel. Alamat itu juga menunjukkan apakah server email tujuan bisa dihubungi.
 - Pesan disimpan di `pesan.json` di tempat yang sama dengan isi situs, tidak bisa dibuka publik, dan tidak
   ikut Versi Lama. Paling banyak 500; setelah penuh, pesan tertua yang sudah dibaca diganti.
 - Tiap pengunjung dibatasi 5 pesan per jam.

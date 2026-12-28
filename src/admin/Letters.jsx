@@ -13,6 +13,7 @@ function Letter({ x, act }) {
       <div><b>{x.nama}</b>{!x.dibaca && <em>Baru</em>}<time dateTime={new Date(x.waktu).toISOString()}>{day.format(x.waktu)}</time></div>
       <p className="letter-from">{x.email}{x.telepon && `, ${x.telepon}`}</p>
       <p className="letter-text">{x.pesan}</p>
+      {x.surel && !x.surel.terkirim && <p className="f-error">{x.surel.lagi ? "Belum sampai ke email, akan dicoba lagi otomatis." : "Tidak berhasil dikirim ke email."}{x.surel.galat && ` (${x.surel.galat})`}</p>}
       <div className="acts">
         <a className="ghost" href={`mailto:${encodeURIComponent(x.email)}?subject=${encodeURIComponent("Balasan untuk pesan di portofolio")}`}><HiMail aria-hidden="true" />Balas lewat Email</a>
         {wa && <a className="ghost" href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer"><FaWhatsapp aria-hidden="true" />WhatsApp</a>}

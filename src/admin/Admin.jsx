@@ -57,7 +57,6 @@ function SignIn({ ready, onDone, again }) {
   };
   return (
     <main className="door">
-      <img className="door-town" src={`../${townArt("kota-kecil")}`} width="760" height="485" alt="" />
       <section className={play ? "case play" : "case"}>
       <i className="vinyl" aria-hidden="true" />
       <div className="case-face">

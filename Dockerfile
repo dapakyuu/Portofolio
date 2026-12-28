@@ -9,11 +9,13 @@ RUN npm ci --no-audit --no-fund
 COPY . .
 RUN npm run build
 
-# ---------- Tahap 2: server CMS (hanya melayani /api, tanpa dependency) ----------
+# ---------- Tahap 2: server CMS (hanya melayani /api) ----------
 FROM node:22-alpine AS cms
 WORKDIR /app
 COPY package.json ./
 COPY server ./server
+# satu-satunya paket yang dipakai server, dan tidak membawa paket lain
+COPY --from=build /app/node_modules/nodemailer ./node_modules/nodemailer
 COPY public/content/site.json ./public/content/site.json
 RUN mkdir -p /data && chown node:node /data
 USER node

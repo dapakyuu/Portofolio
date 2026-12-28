@@ -116,3 +116,4 @@ jobs:
           environment-variables: |
             DEPLOY_COMMIT=${{ github.sha }}
             CMS_PASSWORD_HASH=${{ secrets.CMS_PASSWORD_HASH }}
+            CMS_EMAIL=${{ secrets.CMS_EMAIL }}
