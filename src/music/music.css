@@ -54,14 +54,16 @@ html:not(.ready, .flat) .tune { visibility: hidden; }
   .tune-key { display: grid; }
   html:has(.tune-veil) { overflow: hidden; background-color: #1c100a; }
   .tune-veil { display: block; position: fixed; inset: 0; z-index: 29; background: rgb(20 12 8 / 0.5); }
-  .tune, .flat .tune { z-index: 30; left: 0; right: 0; bottom: 0; width: auto; padding: 14px 14px max(14px, env(safe-area-inset-bottom)); border-radius: 18px 18px 0 0; background: var(--paper); translate: 0 100%; visibility: hidden; transition: translate 0.3s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.3s; }
+  .tune, .flat .tune { z-index: 30; left: max(12px, 50vw - 170px); right: max(12px, 50vw - 170px); bottom: max(12px, env(safe-area-inset-bottom)); width: auto; padding: 10px; border-radius: 16px; background: var(--paper); translate: 0 calc(100% + 40px); visibility: hidden; transition: translate 0.3s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.3s; }
   .tune.open { translate: none; visibility: visible; }
-  .tune-panel { position: static; width: auto; max-height: calc(82svh - 90px); padding: 0; background: none; box-shadow: none; opacity: 1; visibility: inherit; translate: none; transition: none; }
-  .tune-bar { margin-top: 10px; box-shadow: none; background: rgb(27 38 54 / 0.08); }
+  .tune-panel { position: static; width: auto; max-height: max(396px, 66svh - 74px); gap: 6px; margin: -4px -6px 0; padding: 4px 6px 0; overflow-y: auto; overscroll-behavior: contain; border-radius: 0; background: none; box-shadow: none; opacity: 1; visibility: inherit; translate: none; transition: none; }
+  .tune-top h2 { font-size: 18px; } .tune-panel li button { min-height: 44px; padding: 4px 8px; font-size: 15px; line-height: 1.25; } .tune-panel li span span { font-size: 13px; }
+  .tune-bar { margin-top: 6px; box-shadow: none; background: rgb(27 38 54 / 0.08); }
   .tune-bar button { width: 44px; height: 46px; } .tune-bar .tune-play { width: 46px; }
 }
 @media (max-height: 519px) { /* ponsel miring: pemutar di kiri, daftar di kanan */
-  .tune-panel { max-height: calc(96svh - 90px); display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto auto 1fr; } .tune-top { grid-column: 1 / -1; } .tune-panel :is(p, .tune-volume) { grid-column: 1; } .tune-panel ol { grid-area: 2 / 2 / span 3; } .tune-stage { height: clamp(96px, 96svh - 204px, 240px); }
+  .tune, .flat .tune { left: max(12px, 50vw - 330px); right: max(12px, 50vw - 330px); }
+  .tune-panel { max-height: calc(96svh - 90px); display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto auto 1fr; column-gap: 18px; } .tune-top { grid-column: 1 / -1; } .tune-panel :is(p, .tune-volume) { grid-column: 1; } .tune-panel ol { grid-area: 2 / 2 / span 3; } .tune-stage { height: clamp(96px, 96svh - 204px, 240px); }
 }
 /* pemutar yang sempit: judul panel mengalah supaya tombolnya tetap sebaris */
 @media (min-width: 861px) and (min-height: 520px) and (max-width: 1060px) { .tune-top h2 { display: none; } .tune-top button { margin-left: auto; } }

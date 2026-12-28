@@ -162,6 +162,13 @@ kbd { font: inherit; font-size: 0.88em; padding: 1px 7px; border-radius: 5px; bo
 /* layar tegak: judul di atas panggung, miniatur di tengah, kartu kecil di bawah, kendali di tepi bawah */
 @media (max-width: 860px), (max-aspect-ratio: 105/100), (max-height: 519px) {
   body { font-size: 15px; line-height: 1.45; }
+  /* popup ringkas; isian tetap 16px karena di bawah itu iPhone memperbesar halaman saat diketuk */
+  .city dialog { padding: 14px; border-radius: 14px; } .city dialog .close { min-height: 40px; padding: 5px 14px; border-radius: 9px; }
+  .city dialog.write { width: min(86vw, 320px); padding: 14px 16px 16px; } .write-top { margin-bottom: 8px; } .write-top h2 { font-size: 21px; }
+  .write .form { gap: 8px; } .write .form-row { gap: 8px; } .write .field { gap: 3px; font-size: 14px; } .write .field :is(input, textarea) { padding: 6px 11px; font-size: 16px; line-height: 1.4; } .write textarea { height: 76px; } .write .form-end { margin-top: 4px; }
+  .city dialog.jump { width: min(86vw, 330px); padding: 12px; } .jump[open] { max-height: min(60svh, 440px); }
+  .jump-top { gap: 8px; } .jump input { min-width: 0; padding: 6px 11px; font-size: 16px; text-overflow: ellipsis; } .jump ul { margin: 8px 0 0; } .jump li { gap: 10px; min-height: 40px; padding: 6px 10px; line-height: 1.25; } .jump li i { width: 14px; height: 14px; } .jump li small { font-size: 13px; }
+  .look { width: min(86vw, 330px); } .look[open] { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; } .look p { grid-area: 1 / 1; margin: 0; line-height: 1.25; } .look img { grid-column: 1 / -1; margin: 0 auto; max-height: 52svh; }
   .city header { padding: 0 max(18px, 4vw); height: 60px; gap: 8px; background: var(--petrol-deep); }
   .brand { font-size: 20px; margin-right: auto; }
   .mode { background: var(--brick); color: #fff; box-shadow: 0 4px 0 var(--brick-low); } .mode:hover { box-shadow: 0 3px 0 var(--brick-low); }
@@ -230,3 +237,7 @@ kbd { font: inherit; font-size: 0.88em; padding: 1px 7px; border-radius: 5px; bo
 @media (min-width: 861px) and (min-height: 520px) and (max-width: 1420px) { .paint span { display: none; } .map { width: 42vw; } }
 @media (min-width: 861px) and (min-height: 520px) and (max-width: 1240px) { .left .acts :is(.ghost, .brick) { padding: 9px 14px; min-height: 42px; } body { font-size: 16px; } .map { width: 38vw; } .find kbd { display: none; } .hint { font-size: 14px; max-width: 14em; } }
 @media (min-width: 861px) and (min-height: 520px) and (max-height: 740px) { body { font-size: 15.5px; } .sheet { padding-top: 66px; padding-bottom: 68px; } .bar { bottom: 10px; } .hint { bottom: 12px; } .prev, .next { width: 42px; height: 42px; } .about { --col: 27vw; } .about .about-this { font-size: 14px; line-height: 1.35; margin-top: 8px; } .about-this { margin-top: 10px; line-height: 1.42; } .skills li p { font-size: 15px; } .timeline .story { font-size: 14px; -webkit-line-clamp: 2 !important; } .timeline :is(.when, .place) { font-size: 14.5px; } .hero .lead { font-size: 16px; } .roles { font-size: 17px; margin-top: 4px; } .city h1 { font-size: clamp(38px, 4.4vw, 58px); } }
+/* ponsel miring: popup melebar, bukan meninggi */
+@media (max-height: 519px) { .city dialog.write { width: min(86vw, 520px); padding: 8px 16px 10px; } .write-top { margin-bottom: 0; } .write .form { gap: 5px; } .write .field { gap: 1px; } .write textarea { height: 42px; } .city dialog.jump { width: min(86vw, 420px); } .jump[open] { max-height: 84svh; } .look { width: fit-content; } .look img { max-height: 58svh; } }
+/* tanpa keyboard, panduan tombolnya tidak berguna */
+@media (hover: none) { .jump .keys { display: none; } }
